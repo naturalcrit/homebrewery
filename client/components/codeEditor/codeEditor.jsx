@@ -21,7 +21,6 @@ import {
 	foldGutter,
 	foldKeymap,
 	foldEffect,
-	foldState,
 	syntaxHighlighting,
 } from '@codemirror/language';
 import { defaultKeymap, history, undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
@@ -86,25 +85,19 @@ const programmaticCursorLineField = StateField.define({
 });
 
 const createSettingsExtensions = (settings)=>[
-	...(settings.autoCloseBrackets ? [autoCloseBrackets] : []),
-	...(settings.lineNumbers ? [lineNumbers()] : []),
-	...(settings.activeLineShading ? [highlightActiveLine(),
-		highlightActiveLineGutter()] : []),
-	...(settings.fontSize
-		? [EditorView.theme({
-			'&, .cm-content' : {
-				fontSize : `${settings.fontSize || 1}em`,
-			},
-		})]
-		: []),
-];
+	settings.autoCloseBrackets && [autoCloseBrackets],
+	settings.lineNumbers       && [lineNumbers()],
+	settings.activeLineShading && [highlightActiveLine(), highlightActiveLineGutter()],
+	settings.fontSize          && [EditorView.theme({
+		'&, .cm-content' : {fontSize : `${settings.fontSize || 1}em`}
+	})],
+].filter(Boolean);
 
 const CodeEditor = forwardRef(
 	(
 		{
 			language = '',
 			tab = 'brewText',
-			view,
 			value = '',
 			onChange = ()=>{},
 			onCursorChange = ()=>{},
@@ -122,9 +115,7 @@ const CodeEditor = forwardRef(
 		const viewRef = useRef(null);
 		const docsRef = useRef({});
 		const tabRef = useRef(tab);
-		const prevTabRef = useRef(tab);
 		const scrollRef = useRef({});
-		const foldsRef = useRef({});
 		const pageMap = useRef([]);
 
 		const recomputePages = (doc)=>{
@@ -154,14 +145,6 @@ const CodeEditor = forwardRef(
 			return page;
 		};
 
-		const getFoldRanges = (state)=>{
-			const folds = [];
-			state.field(foldState, false)?.between(0, state.doc.length, (from, to)=>{
-				folds.push({ from, to });
-			});
-			return folds;
-		};
-
 		const foldAll = (view = viewRef.current)=>{
 			if(!view) return false;
 
@@ -187,7 +170,7 @@ const CodeEditor = forwardRef(
 			return true;
 		};
 
-		const createExtensions = ({ onChange, language, editorTheme })=>{
+		const createExtensions = ()=>{
 			const setEventListeners = EditorView.updateListener.of((update)=>{
 				if(update.docChanged) {
 					recomputePages(update.state.doc);
@@ -204,8 +187,8 @@ const CodeEditor = forwardRef(
   			? syntaxHighlighting(customHighlightStyle)
   			: syntaxHighlighting(legacyCustomHighlightStyle);
 
-			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages: codeLanguages }), html({ autoCloseTags: true })];
-			const themeExtension = Array.isArray(themes[editorTheme]) ? themes[editorTheme] : themes[editorTheme] || themes['default'];
+			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			return [
 				EditorView.lineWrapping,
@@ -248,7 +231,7 @@ const CodeEditor = forwardRef(
 
 			const state = EditorState.create({
 				doc        : value,
-				extensions : createExtensions({ onChange, language, editorTheme }),
+				extensions : createExtensions(),
 			});
 
 			recomputePages(state.doc);
@@ -286,55 +269,27 @@ const CodeEditor = forwardRef(
 			};
 		}, []);
 
-		const restoreFolds = (view, folds)=>{
-  			if(!folds?.length) return;
-
-  			view.dispatch({
-    			effects : folds.map((f)=>foldEffect.of(f))
-  			});
-		};
-
+		// When the tab selection changes, save the current tab and load the tab
 		useEffect(()=>{
-			const view = viewRef.current;
-			if(!view) return;
+			if(!viewRef.current || tabRef.current === tab) return;
 
-			tabRef.current = tab;
-			const prevTab = prevTabRef.current;
+			docsRef.current[tabRef.current] = viewRef.current.state; // Save current tab state
 
-			foldsRef.current[prevTab] = getFoldRanges(view.state);
-
-			if(prevTab !== tab) {
-				docsRef.current[prevTab] = view.state;
-
-				let nextState = docsRef.current[tab];
-
-				if(!nextState) {
-					nextState = EditorState.create({
-						doc        : value,
-						extensions : createExtensions({ onChange, language, editorTheme }),
-					});
-				}
-
-				view.setState(nextState);
-				view.dispatch({
-					effects : settingsCompartment.reconfigure(
-						createSettingsExtensions(settings)
-					),
+			const nextState = docsRef.current[tab] ??				 // Load new tab state
+			 	EditorState.create({
+					doc        : value,
+					extensions : createExtensions(),
 				});
 
-				restoreFolds(view, foldsRef.current[tab]);
+			viewRef.current.setState(nextState);
 
-				const savedScroll = scrollRef.current[tab];
+			if(scrollRef.current[tab] != null)
+				requestAnimationFrame(()=>{
+					viewRef.current.scrollDOM.scrollTop = scrollRef.current[tab];
+				});
 
-				if(savedScroll != null) {
-					requestAnimationFrame(()=>{
-						view.scrollDOM.scrollTop = savedScroll;
-					});
-				}
-
-				prevTabRef.current = tab;
-			}
-			view.focus();
+			tabRef.current = tab;
+			viewRef.current.focus();
 		}, [tab]);
 
 		useEffect(()=>{
@@ -354,7 +309,7 @@ const CodeEditor = forwardRef(
 			const view = viewRef.current;
 			if(!view) return;
 
-			const themeExtension = Array.isArray(themes[editorTheme])? themes[editorTheme]: themes[editorTheme] || themes['default'];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			view.dispatch({
 				effects : themeCompartment.reconfigure(themeExtension),
@@ -378,6 +333,7 @@ const CodeEditor = forwardRef(
 			});
 		}, [renderer, tab]);
 
+		// When settings or tab change, reapply any settings
 		useEffect(()=>{
     		const view = viewRef.current;
     		if(!view) return;
@@ -387,7 +343,7 @@ const CodeEditor = forwardRef(
            		createSettingsExtensions(settings)
         		),
     		});
-		}, [settings]);
+		}, [settings, tab]);
 
 		useImperativeHandle(ref, ()=>({
 
