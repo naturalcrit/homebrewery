@@ -85,18 +85,13 @@ const programmaticCursorLineField = StateField.define({
 });
 
 const createSettingsExtensions = (settings)=>[
-	...(settings.autoCloseBrackets ? [autoCloseBrackets] : []),
-	...(settings.lineNumbers ? [lineNumbers()] : []),
-	...(settings.activeLineShading ? [highlightActiveLine(),
-		highlightActiveLineGutter()] : []),
-	...(settings.fontSize
-		? [EditorView.theme({
-			'&, .cm-content' : {
-				fontSize : `${settings.fontSize || 1}em`,
-			},
-		})]
-		: []),
-];
+	settings.autoCloseBrackets && [autoCloseBrackets],
+	settings.lineNumbers       && [lineNumbers()],
+	settings.activeLineShading && [highlightActiveLine(), highlightActiveLineGutter()],
+	settings.fontSize          && [EditorView.theme({
+		'&, .cm-content' : {fontSize : `${settings.fontSize || 1}em`}
+	})],
+].filter(Boolean);
 
 const CodeEditor = forwardRef(
 	(
@@ -192,8 +187,8 @@ const CodeEditor = forwardRef(
   			? syntaxHighlighting(customHighlightStyle)
   			: syntaxHighlighting(legacyCustomHighlightStyle);
 
-			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages: codeLanguages }), html({ autoCloseTags: true })];
-			const themeExtension = Array.isArray(themes[editorTheme]) ? themes[editorTheme] : themes[editorTheme] || themes['default'];
+			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			return [
 				EditorView.lineWrapping,
@@ -274,36 +269,27 @@ const CodeEditor = forwardRef(
 			};
 		}, []);
 
+		// When the tab selection changes, save the current tab and load the tab
 		useEffect(()=>{
-			const view = viewRef.current;
-			if(!view) return;
+			if(!viewRef.current || tabRef.current === tab) return;
 
-			const prevTab = tabRef.current;
+			docsRef.current[tabRef.current] = viewRef.current.state; // Save current tab state
+
+			const nextState = docsRef.current[tab] ??				 // Load new tab state
+			 	EditorState.create({
+					doc        : value,
+					extensions : createExtensions(),
+				});
+
+			viewRef.current.setState(nextState);
+
+			if(scrollRef.current[tab] != null)
+				requestAnimationFrame(()=>{
+					viewRef.current.scrollDOM.scrollTop = scrollRef.current[tab];
+				});
+
 			tabRef.current = tab;
-
-			if(prevTab !== tab) {
-				docsRef.current[prevTab] = view.state;
-
-				let nextState = docsRef.current[tab];
-
-				if(!nextState) {
-					nextState = EditorState.create({
-						doc        : value,
-						extensions : createExtensions(),
-					});
-				}
-
-				view.setState(nextState);
-
-				const savedScroll = scrollRef.current[tab];
-
-				if(savedScroll != null) {
-					requestAnimationFrame(()=>{
-						view.scrollDOM.scrollTop = savedScroll;
-					});
-				}
-			}
-			view.focus();
+			viewRef.current.focus();
 		}, [tab]);
 
 		useEffect(()=>{
@@ -323,7 +309,7 @@ const CodeEditor = forwardRef(
 			const view = viewRef.current;
 			if(!view) return;
 
-			const themeExtension = Array.isArray(themes[editorTheme])? themes[editorTheme]: themes[editorTheme] || themes['default'];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			view.dispatch({
 				effects : themeCompartment.reconfigure(themeExtension),
