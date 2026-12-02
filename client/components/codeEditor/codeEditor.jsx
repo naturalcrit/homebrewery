@@ -36,7 +36,7 @@ const codeLanguages = [
 ];
 
 import { autocompleteEmoji } from './extensions/autocompleteEmoji.js';
-import { searchKeymap, search } from '@codemirror/search';
+import { searchKeymap, search, openSearchPanel } from '@codemirror/search';
 import { closeBrackets } from '@codemirror/autocomplete';
 
 const autoCloseBrackets = closeBrackets({ brackets: ['()', '[]', '{{}}'] });
@@ -425,6 +425,8 @@ const CodeEditor = forwardRef(
 
 			undo : ()=>undo(viewRef.current),
 			redo : ()=>redo(viewRef.current),
+
+			find : ()=>openSearchPanel(viewRef.current),
 
 			historySize : ()=>{
 				const view = viewRef.current;
