@@ -21,7 +21,6 @@ import {
 	foldGutter,
 	foldKeymap,
 	foldEffect,
-	foldState,
 	syntaxHighlighting,
 } from '@codemirror/language';
 import { defaultKeymap, history, undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
@@ -104,7 +103,6 @@ const CodeEditor = forwardRef(
 		{
 			language = '',
 			tab = 'brewText',
-			view,
 			value = '',
 			onChange = ()=>{},
 			onCursorChange = ()=>{},
@@ -122,9 +120,7 @@ const CodeEditor = forwardRef(
 		const viewRef = useRef(null);
 		const docsRef = useRef({});
 		const tabRef = useRef(tab);
-		const prevTabRef = useRef(tab);
 		const scrollRef = useRef({});
-		const foldsRef = useRef({});
 		const pageMap = useRef([]);
 
 		const recomputePages = (doc)=>{
@@ -154,14 +150,6 @@ const CodeEditor = forwardRef(
 			return page;
 		};
 
-		const getFoldRanges = (state)=>{
-			const folds = [];
-			state.field(foldState, false)?.between(0, state.doc.length, (from, to)=>{
-				folds.push({ from, to });
-			});
-			return folds;
-		};
-
 		const foldAll = (view = viewRef.current)=>{
 			if(!view) return false;
 
@@ -187,7 +175,7 @@ const CodeEditor = forwardRef(
 			return true;
 		};
 
-		const createExtensions = ({ onChange, language, editorTheme })=>{
+		const createExtensions = ()=>{
 			const setEventListeners = EditorView.updateListener.of((update)=>{
 				if(update.docChanged) {
 					recomputePages(update.state.doc);
@@ -248,7 +236,7 @@ const CodeEditor = forwardRef(
 
 			const state = EditorState.create({
 				doc        : value,
-				extensions : createExtensions({ onChange, language, editorTheme }),
+				extensions : createExtensions(),
 			});
 
 			recomputePages(state.doc);
@@ -286,22 +274,12 @@ const CodeEditor = forwardRef(
 			};
 		}, []);
 
-		const restoreFolds = (view, folds)=>{
-  			if(!folds?.length) return;
-
-  			view.dispatch({
-    			effects : folds.map((f)=>foldEffect.of(f))
-  			});
-		};
-
 		useEffect(()=>{
 			const view = viewRef.current;
 			if(!view) return;
 
+			const prevTab = tabRef.current;
 			tabRef.current = tab;
-			const prevTab = prevTabRef.current;
-
-			foldsRef.current[prevTab] = getFoldRanges(view.state);
 
 			if(prevTab !== tab) {
 				docsRef.current[prevTab] = view.state;
@@ -311,18 +289,11 @@ const CodeEditor = forwardRef(
 				if(!nextState) {
 					nextState = EditorState.create({
 						doc        : value,
-						extensions : createExtensions({ onChange, language, editorTheme }),
+						extensions : createExtensions(),
 					});
 				}
 
 				view.setState(nextState);
-				view.dispatch({
-					effects : settingsCompartment.reconfigure(
-						createSettingsExtensions(settings)
-					),
-				});
-
-				restoreFolds(view, foldsRef.current[tab]);
 
 				const savedScroll = scrollRef.current[tab];
 
@@ -331,8 +302,6 @@ const CodeEditor = forwardRef(
 						view.scrollDOM.scrollTop = savedScroll;
 					});
 				}
-
-				prevTabRef.current = tab;
 			}
 			view.focus();
 		}, [tab]);
@@ -378,6 +347,7 @@ const CodeEditor = forwardRef(
 			});
 		}, [renderer, tab]);
 
+		// When settings or tab change, reapply any settings
 		useEffect(()=>{
     		const view = viewRef.current;
     		if(!view) return;
@@ -387,7 +357,7 @@ const CodeEditor = forwardRef(
            		createSettingsExtensions(settings)
         		),
     		});
-		}, [settings]);
+		}, [settings, tab]);
 
 		useImperativeHandle(ref, ()=>({
 
