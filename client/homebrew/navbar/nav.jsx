@@ -2,20 +2,20 @@ import './navbar.less';
 import React, { useState, useRef, useEffect } from 'react';
 
 const Nav = {
-	base : ({ children, className, ...props })=>{
+	base : ({ children, className='', ...props })=>{
 		return <nav className={className}>
 			{children}
 		</nav>;
 	},
 
-	section : ({ children, className, ...props })=>{
+	section : ({ children, className='', ...props })=>{
 		return <div className={`navSection ${className || ''}`}>
 			{children}
 		</div>;
 	},
 
-	item : ({ icon,	href,	newTab,	onClick, color, children, className, ...props })=>{
-		const classes = `navItem ${color || ''} ${className || ''}`; 
+	item : ({ icon,	href, newTab, onClick, color='', children, className='', ...props })=>{
+		const classes = `navItem ${color} ${className}`; 
 		if(href){
 			return <a className={classes} href={href} target={newTab ? '_blank' : '_self'} {...props}>
 				{children}
