@@ -85,18 +85,13 @@ const programmaticCursorLineField = StateField.define({
 });
 
 const createSettingsExtensions = (settings)=>[
-	...(settings.autoCloseBrackets ? [autoCloseBrackets] : []),
-	...(settings.lineNumbers ? [lineNumbers()] : []),
-	...(settings.activeLineShading ? [highlightActiveLine(),
-		highlightActiveLineGutter()] : []),
-	...(settings.fontSize
-		? [EditorView.theme({
-			'&, .cm-content' : {
-				fontSize : `${settings.fontSize || 1}em`,
-			},
-		})]
-		: []),
-];
+	settings.autoCloseBrackets && [autoCloseBrackets],
+	settings.lineNumbers       && [lineNumbers()],
+	settings.activeLineShading && [highlightActiveLine(), highlightActiveLineGutter()],
+	settings.fontSize          && [EditorView.theme({
+		'&, .cm-content' : {fontSize : `${settings.fontSize || 1}em`}
+	})],
+].filter(Boolean);
 
 const CodeEditor = forwardRef(
 	(
@@ -192,8 +187,8 @@ const CodeEditor = forwardRef(
   			? syntaxHighlighting(customHighlightStyle)
   			: syntaxHighlighting(legacyCustomHighlightStyle);
 
-			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages: codeLanguages }), html({ autoCloseTags: true })];
-			const themeExtension = Array.isArray(themes[editorTheme]) ? themes[editorTheme] : themes[editorTheme] || themes['default'];
+			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			return [
 				EditorView.lineWrapping,
@@ -314,7 +309,7 @@ const CodeEditor = forwardRef(
 			const view = viewRef.current;
 			if(!view) return;
 
-			const themeExtension = Array.isArray(themes[editorTheme])? themes[editorTheme]: themes[editorTheme] || themes['default'];
+			const themeExtension = themes[editorTheme] || themes['default'];
 
 			view.dispatch({
 				effects : themeCompartment.reconfigure(themeExtension),
