@@ -9,7 +9,7 @@ const Nav = {
 	},
 
 	section : ({ children, className='', ...props })=>{
-		return <div className={`navSection ${className || ''}`}>
+		return <div className={`navSection ${className}`}>
 			{children}
 		</div>;
 	},
