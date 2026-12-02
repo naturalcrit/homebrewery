@@ -274,36 +274,27 @@ const CodeEditor = forwardRef(
 			};
 		}, []);
 
+		// When the tab selection changes, save the current tab and load the tab
 		useEffect(()=>{
-			const view = viewRef.current;
-			if(!view) return;
+			if(!viewRef.current || tabRef.current === tab) return;
 
-			const prevTab = tabRef.current;
+			docsRef.current[tabRef.current] = viewRef.current.state; // Save current tab state
+
+			const nextState = docsRef.current[tab] ??				 // Load new tab state
+			 	EditorState.create({
+					doc        : value,
+					extensions : createExtensions(),
+				});
+
+			viewRef.current.setState(nextState);
+
+			if(scrollRef.current[tab] != null)
+				requestAnimationFrame(()=>{
+					viewRef.current.scrollDOM.scrollTop = scrollRef.current[tab];
+				});
+
 			tabRef.current = tab;
-
-			if(prevTab !== tab) {
-				docsRef.current[prevTab] = view.state;
-
-				let nextState = docsRef.current[tab];
-
-				if(!nextState) {
-					nextState = EditorState.create({
-						doc        : value,
-						extensions : createExtensions(),
-					});
-				}
-
-				view.setState(nextState);
-
-				const savedScroll = scrollRef.current[tab];
-
-				if(savedScroll != null) {
-					requestAnimationFrame(()=>{
-						view.scrollDOM.scrollTop = savedScroll;
-					});
-				}
-			}
-			view.focus();
+			viewRef.current.focus();
 		}, [tab]);
 
 		useEffect(()=>{
