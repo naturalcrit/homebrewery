@@ -351,12 +351,13 @@ const Editor = forwardRef(
 			}
 		};
 
-		const redo = ()=>codeEditor.current?.redo();
-		const historySize = ()=>codeEditor.current?.historySize();
 		const undo = ()=>codeEditor.current?.undo();
+		const redo = ()=>codeEditor.current?.redo();
 		const foldCode = ()=>codeEditor.current?.foldAll();
 		const unfoldCode = ()=>codeEditor.current?.unfoldAll();
+		const historySize = ()=>codeEditor.current?.historySize();
 		const find = ()=>codeEditor.current?.find();
+
 		//Called when there are changes to the editor's dimensions
 		const update = ()=>{};
 
