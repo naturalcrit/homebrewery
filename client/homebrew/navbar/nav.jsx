@@ -1,32 +1,21 @@
 import './navbar.less';
 import React, { useState, useRef, useEffect } from 'react';
-import cx from 'classnames';
-
-import NaturalCritIcon from '@components/svg/naturalcrit-d20.svg.jsx';
 
 const Nav = {
-	base : ({ children, className, ...props })=>{
+	base : ({ children, className='', ...props })=>{
 		return <nav className={className}>
 			{children}
 		</nav>;
 	},
-	logo : ()=>{
-		return <a className='navLogo' href='https://www.naturalcrit.com'>
-			<NaturalCritIcon />
-			<span className='name'>
-				Natural<span className='crit'>Crit</span>
-			</span>
-		</a>;
-	},
 
-	section : ({ children, className, ...props })=>{
-		return <div className={cx([`navSection`, className])}>
+	section : ({ children, className='', ...props })=>{
+		return <div className={`navSection ${className}`}>
 			{children}
 		</div>;
 	},
 
-	item : ({ icon,	href,	newTab,	onClick, color, children, className, ...props })=>{
-		const classes = cx('navItem', color, className);
+	item : ({ icon,	href, newTab, onClick, color='', children, className='', ...props })=>{
+		const classes = `navItem ${color} ${className}`; 
 		if(href){
 			return <a className={classes} href={href} target={newTab ? '_blank' : '_self'} {...props}>
 				{children}
