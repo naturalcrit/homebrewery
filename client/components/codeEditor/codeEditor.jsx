@@ -121,14 +121,11 @@ const CodeEditor = forwardRef(
 		const recomputePages = (doc)=>{
 			if(tab !== 'brewText') return;
 			const pages = [0];
-			const text = doc.toString();
-			let offset = 0;
 
-			for (const line of text.split('\n')) {
-				if(PAGEBREAK_REGEX_V3.test(line)) {
-					pages.push(offset);
-				}
-				offset += line.length + 1;
+			for (let i = 1; i <= doc.lines; i++) {
+				const line = doc.line(i);
+				if(PAGEBREAK_REGEX_V3.test(line.text))
+					pages.push(line.from);
 			}
 
 			pageMap.current = pages;
