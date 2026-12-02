@@ -9,13 +9,13 @@ const Nav = {
 	},
 
 	section : ({ children, className, ...props })=>{
-		return <div className={`navSection ${className}`}>
+		return <div className={`navSection ${className || ''}`}>
 			{children}
 		</div>;
 	},
 
 	item : ({ icon,	href,	newTab,	onClick, color, children, className, ...props })=>{
-		const classes = `navItem ${color} ${className}`; 
+		const classes = `navItem ${color || ''} ${className || ''}`; 
 		if(href){
 			return <a className={classes} href={href} target={newTab ? '_blank' : '_self'} {...props}>
 				{children}
