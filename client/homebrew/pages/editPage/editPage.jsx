@@ -51,6 +51,7 @@ const EditPage = (props)=>{
 			showFloatingButtons = {false}
 			showEditorButtons   = {true}
 			pageName            = {'editPage'}
+			pageTitle           = {props.brew.title}
 			brew                = {props.brew}
 			userThemes          = {props.userThemes}
 			save                = {save}

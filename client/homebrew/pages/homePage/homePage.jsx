@@ -32,6 +32,7 @@ const HomePage =(props)=>{
 			showFloatingButtons = {true}
 			showEditorButtons   = {false}
 			pageName            = {'homePage'}
+			pageTitle           = {'The Homebrewery'}
 			brew                = {props.brew}
 			userThemes          = {{}}
 			save                = {save}

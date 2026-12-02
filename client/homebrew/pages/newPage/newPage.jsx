@@ -32,6 +32,7 @@ const NewPage = (props)=>{
 			showFloatingButtons = {false}
 			showEditorButtons   = {true}
 			pageName            = {'newPage'}
+			pageTitle           = {'Sandbox'}
 			brew                = {props.brew}
 			userThemes          = {props.userThemes}
 			save                = {save}
