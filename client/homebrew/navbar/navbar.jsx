@@ -17,7 +17,7 @@ const Navbar = ({ children })=>{
 					<span className='name'>
 						Natural<span className='crit'>Crit</span>
 					</span>
-				</a>;
+				</a>
 				<Nav.item href='/' className='homebrewLogo'>
 					<div>The Homebrewery</div>
 				</Nav.item>
