@@ -101,8 +101,7 @@ const CodeEditor = forwardRef(
 			editorTheme = 'default',
 			style,
 			renderer,
-			settings = {},
-			...props
+			settings = {}
 		},
 		ref,
 	)=>{
@@ -127,14 +126,8 @@ const CodeEditor = forwardRef(
 		};
 
 		const findPageFromPos = (pos)=>{
-			const pages = pageMap.current;
-			let page = 1;
-
-			for (let i = 1; i < pages.length; i++) {
-				if(pos >= pages[i]) page = i + 1;
-			}
-
-			return page;
+			const index = pageMap.current.findIndex((p)=> p > pos);
+			return index >= 0 ? index : pageMap.current.length;
 		};
 
 		const foldAll = (view = viewRef.current)=>{
