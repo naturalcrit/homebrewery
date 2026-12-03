@@ -90,7 +90,7 @@ const createSettingsExtensions = (settings)=>[
 
 const highlightExtension = {
 	'V3'    : syntaxHighlighting(customHighlightStyle),
-	'Legacy': syntaxHighlighting(legacyCustomHighlightStyle)
+	'legacy': syntaxHighlighting(legacyCustomHighlightStyle)
 };
 
 const CodeEditor = forwardRef(
