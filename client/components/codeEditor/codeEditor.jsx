@@ -1,6 +1,7 @@
 /* eslint max-lines: ["error", { "max": 455 }] */
 import './codeEditor.less';
 import React, { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import _ from 'lodash';
 
 import {
 	EditorView,
@@ -105,12 +106,12 @@ const CodeEditor = forwardRef(
 		},
 		ref,
 	)=>{
-		const editorRef = useRef(null);
-		const viewRef = useRef(null);
-		const docsRef = useRef({});
-		const tabRef = useRef(tab);
-		const scrollRef = useRef({});
-		const pageMap = useRef([]);
+		const editorRef = useRef(null); // the div that holds codeMirror view instance
+		const viewRef   = useRef(null); // the codeMirror view instance
+		const docsRef   = useRef({});   // holds the state of each tab so we can switch between them without losing state
+		const tabRef    = useRef(tab);  // holds the current tab so we can save the state of the previous tab when switching
+		const scrollRef = useRef({});	// holds the scroll position of each tab so we can restore it when switching back
+		const pageMap   = useRef([]);   // holds the starting position of each page so we can scroll to them and find the current page
 
 		const recomputePages = (doc)=>{
 			if(tab !== 'brewText') return;
@@ -217,46 +218,34 @@ const CodeEditor = forwardRef(
 			];
 		};
 
+		// Initialize the editor when the component mounts
 		useEffect(()=>{
 			if(!editorRef.current) return;
 
-			const state = EditorState.create({
-				doc        : value,
-				extensions : createExtensions(),
-			});
-
-			recomputePages(state.doc);
-
-			viewRef.current = new EditorView({
-				state,
+			const view = viewRef.current = new EditorView({
 				parent : editorRef.current,
+				state  : EditorState.create({
+					doc        : value,
+					extensions : createExtensions(),
+				})
 			});
 
-			const view = viewRef.current;
+			recomputePages(view.state.doc);
 
-			let ticking = false;
-
-			const handleScroll = ()=>{
-				if(ticking) return;
-
-				ticking = true;
-				requestAnimationFrame(()=>{
-					const top = view.scrollDOM.scrollTop;
-					scrollRef.current[tabRef.current] = top;
-					const block = view.lineBlockAtHeight(top);
-					const page = findPageFromPos(block.from);
-					onViewChange(page);
-					ticking = false;
-				});
-			};
+			// While scrolling, update parent with scroll position every 200ms
+			const handleScroll = _.throttle(()=>{
+				const top = view.scrollDOM.scrollTop;
+				scrollRef.current[tabRef.current] = top;
+				const page = findPageFromPos(view.lineBlockAtHeight(top).from);
+				onViewChange(page);
+			}, 200);
 
 			view.scrollDOM.addEventListener('scroll', handleScroll);
 
-			docsRef.current[tab] = state;
-
 			return ()=>{
+				handleScroll.cancel();
 				view.scrollDOM.removeEventListener('scroll', handleScroll);
-				viewRef.current?.destroy();
+				view.destroy();
 			};
 		}, []);
 
