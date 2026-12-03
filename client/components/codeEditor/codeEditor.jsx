@@ -56,30 +56,24 @@ import { legacyCustomHighlightStyle } from './extensions/legacyCustomHighlight.j
 
 const PAGEBREAK_REGEX_V3 = /^(?=\\page(?:break)?(?: *{[^\n{}]*})?$)/m;
 
-const setProgrammaticCursorLine = StateEffect.define();
+const flashCursorLineEffect = StateEffect.define();
 
-const programmaticCursorLineField = StateField.define({
+const flashCursorLineField = StateField.define({
 	create() {
 		return Decoration.none;
 	},
 	update(decorations, transitionState) {
-		//deco is the decoratiions object
-		//tr is the transition state object, tr.effects is an array of stateEffects
-		//seems to be the easiest way of setting a class programatically only when called
-		for (const effects of transitionState.effects) {
-			if(effects.is(setProgrammaticCursorLine)) {
-				const pos = effects.value;
-				if(pos == null) return Decoration.none;
-				const line = transitionState.state.doc.lineAt(pos);
+		const effect = transitionState.effects.find(e=>e.is(flashCursorLineEffect));
+		if(!effect) return decorations;
 
-				return Decoration.set([
-					Decoration.line({
-						class : 'sourceMoveFlash'
-					}).range(line.from)
-				]);
-			}
-		}
-		return decorations;
+		const pos = effect.value;
+		if(pos == null) return Decoration.none;
+		
+		const line = transitionState.state.doc.lineAt(pos);
+
+		return Decoration.set([
+			Decoration.line({ class : 'sourceMoveFlash'	}).range(line.from)
+		]);
 	},
 	provide : (decorationSet)=>EditorView.decorations.from(decorationSet)
 });
@@ -219,7 +213,7 @@ const CodeEditor = forwardRef(
 				crosshairCursor(),
 				EditorState.allowMultipleSelections.of(true),
 				dropCursor(),
-				programmaticCursorLineField,
+				flashCursorLineField,
 			];
 		};
 
@@ -362,14 +356,14 @@ const CodeEditor = forwardRef(
 
 				view.dispatch({
 					selection : { anchor: pos },
-					effects   : [setProgrammaticCursorLine.of(pos), EditorView.scrollIntoView(pos, { y: 'start' })],
+					effects   : [flashCursorLineEffect.of(pos), EditorView.scrollIntoView(pos, { y: 'start' })],
 				});
 
 				view.focus();
 
 				setTimeout(()=>{
 					view.dispatch({
-						effects : setProgrammaticCursorLine.of(null)
+						effects : flashCursorLineEffect.of(null)
 					});
 				}, 400);
 			},
