@@ -88,6 +88,11 @@ const createSettingsExtensions = (settings)=>[
 	})],
 ].filter(Boolean);
 
+const highlightExtension = {
+	'V3'    : syntaxHighlighting(customHighlightStyle),
+	'Legacy': syntaxHighlighting(legacyCustomHighlightStyle)
+};
+
 const CodeEditor = forwardRef(
 	(
 		{
@@ -168,10 +173,6 @@ const CodeEditor = forwardRef(
 				}
 			});
 
-			const highlightExtension = renderer === 'V3'
-  			? syntaxHighlighting(customHighlightStyle)
-  			: syntaxHighlighting(legacyCustomHighlightStyle);
-
 			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
 			const themeExtension = themes[editorTheme] || themes['default'];
 
@@ -193,7 +194,7 @@ const CodeEditor = forwardRef(
 				}),
 
 				//highlights
-				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension]),
+				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer]]),
 				themeCompartment.of(themeExtension),
 
 				//keyboard shortcut
@@ -292,17 +293,13 @@ const CodeEditor = forwardRef(
 			onThemeChange(isDark);
 		}, [editorTheme, tab]);
 
+		//rebuild syntax highlight when changing tab or renderer
 		useEffect(()=>{
-			//rebuild syntax highlight when changing tab or renderer
 			const view = viewRef.current;
 			if(!view) return;
 
-			const highlightExtension =renderer === 'V3'
-    		? syntaxHighlighting(customHighlightStyle)
-    		: syntaxHighlighting(legacyCustomHighlightStyle);
-
 			view.dispatch({
-				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension])
+				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer]]),
 			});
 		}, [renderer, tab]);
 
