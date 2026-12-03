@@ -90,8 +90,7 @@ const createSettingsExtensions = (settings)=>[
 
 const highlightExtension = {
 	'V3'        : syntaxHighlighting(customHighlightStyle),
-	'legacy'    : syntaxHighlighting(legacyCustomHighlightStyle),
-	'undefined' : []
+	'legacy'    : syntaxHighlighting(legacyCustomHighlightStyle)
 };
 
 const CodeEditor = forwardRef(
@@ -195,7 +194,7 @@ const CodeEditor = forwardRef(
 				}),
 
 				//highlights
-				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer]]),
+				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer] ?? []]),
 				themeCompartment.of(themeExtension),
 
 				//keyboard shortcut
@@ -300,7 +299,7 @@ const CodeEditor = forwardRef(
 			if(!view) return;
 
 			view.dispatch({
-				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer]]),
+				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer] ?? []]),
 			});
 		}, [renderer, tab]);
 
