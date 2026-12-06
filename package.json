@@ -134,7 +134,7 @@
     "mongoose": "^9.13.1",
     "nanoid": "6.0.2",
     "nconf": "^0.13.0",
-    "node": "^26.13.1",
+    "node": "^26.14.0",
     "prettier": "^3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -157,9 +157,9 @@
     "jsdom-global": "^3.0.2",
     "postcss-less": "^6.0.0",
     "stylelint": "^17.16.0",
-    "stylelint-config-recess-order": "^7.9.0",
+    "stylelint-config-recess-order": "^7.10.2",
     "stylelint-config-recommended": "^18.0.0",
-    "supertest": "^7.3.1",
-    "vite": "^8.3.5"
+    "supertest": "^7.3.2",
+    "vite": "^8.4.0"
   }
 }

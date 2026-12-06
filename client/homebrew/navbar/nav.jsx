@@ -2,6 +2,11 @@ import React from 'react';
 import cx from 'classnames';
 
 const Nav = {
+	section : ({ children, className='', ...props })=>{
+		return <li className={`navSection ${className}`}>
+			{children}
+		</li>;
+	},
 	item : ({ icon, kbd, href, newTab, onClick, children, className, disabled, noDismiss, ...props })=>{
 		const classes = cx('navItem', className);
 		if(disabled) {

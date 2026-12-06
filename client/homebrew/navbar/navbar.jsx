@@ -38,27 +38,27 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 
 		return (
 			<Dropdown groupName={'File'} customTrigger={<>File</>} icon={null} key={'file'}>
-				<li className="nav-section">
+				<Nav.section>
 					<Dropdown className='new' groupName={'Create new brews'} icon={'fas fa-plus-square'} key={'new'}>
 						<NewBrewNavItem />
 					</Dropdown>
 					<Dropdown className='recent' groupName={'Recent Brews'} icon={'fas fa-history'} key={'recent'}>
 						<RecentNavItem brew={brew} pageName={pageName} />
 					</Dropdown>
-				</li>
+				</Nav.section>
 				
 				<ShareNavItem brew={brew} disabled={!brew?.shareId} currentPage={currentPage} pageName={pageName} />
-				<li className='nav-section'>
+				<Nav.section>
 					<Nav.item icon={'fas fa-clone'} href={`/new/${brew?.shareId}`} disabled={!brew?.shareId}>
 						Clone Brew
 					</Nav.item>
-				</li>
-				<li className='nav-section'>
+				</Nav.section>
+				<Nav.section>
 					<Nav.item icon='far fa-file-lines' href={`/download/${shareLink}`} disabled={!brew?.shareId}>
 						<span style={{textTransform:"none"}}>Export As .txt</span>
 					</Nav.item>
 					<PrintNavItem disabled={pageName !== 'newPage' && pageName !== 'homePage' && pageName !== 'editPage' && pageName !== 'sharePage'} />
-				</li>
+				</Nav.section>
 				{navSlots.file}
 			</Dropdown>
 		);
@@ -67,7 +67,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 	const renderEdit = ()=>{
 		return (
 			<Dropdown groupName={'Edit'} customTrigger={<>Edit</>} icon={null} key={'edit'}>
-				<li className='nav-section'>
+				<Nav.section>
 					<Nav.item icon={'fas fa-undo'} onClick={()=>editor?.undo()} kbd={`${mod} + z`} disabled={!editor}>
 						Undo
 					</Nav.item>
@@ -83,7 +83,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 					<Nav.item icon={'fas fa-expand-alt'} onClick={()=>editor?.unfoldCode()} disabled={!editor}>
 						Unfold all lines
 					</Nav.item>
-				</li>
+				</Nav.section>
 				{navSlots.edit}
 			</Dropdown>
 		);
@@ -91,25 +91,24 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 
 	const renderHelp = ()=>{
 		return <Dropdown groupName={'Help'} customTrigger={<>Help</>} icon={null} key={'help'}>
-			<li className="nav-section">
+			<Nav.section>
 				<Nav.item icon='fab fa-discord' href='https://discord.com/invite/by3deKx' newTab={true} rel='noopener noreferrer'>Our Discord Server</Nav.item>
 				<Nav.item icon='fab fa-reddit' href='https://www.reddit.com/r/homebrewery' newTab={true} rel='noopener noreferrer'>Our Subreddit</Nav.item>
-			</li>
+			</Nav.section>
 			<HelpNavItem />
-			<li className="nav-section">
+			<Nav.section>
 				<Nav.item icon='far fa-file-alt' href='/changelog' newTab={false} rel='noopener noreferrer'>
 					Changelog
 				</Nav.item>
 				<Nav.item icon='fab fa-github' href='https://github.com/naturalcrit/homebrewery' newTab={true} rel='noopener noreferrer'>
 					Github
 				</Nav.item>
-			</li>
-			<li className="nav-section">
+			</Nav.section>
+			<Nav.section>
 				<Nav.item className='patreon' newTab={true} href='https://www.patreon.com/NaturalCrit' icon='fas fa-heart'>
 						Patreon
 				</Nav.item>
-			</li>
-
+			</Nav.section>
 			{navSlots.help}
 		</Dropdown>;
 	};

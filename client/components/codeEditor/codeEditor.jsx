@@ -1,6 +1,7 @@
 /* eslint max-lines: ["error", { "max": 455 }] */
 import './codeEditor.less';
 import React, { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import _ from 'lodash';
 
 import {
 	EditorView,
@@ -56,30 +57,24 @@ import { legacyCustomHighlightStyle } from './extensions/legacyCustomHighlight.j
 
 const PAGEBREAK_REGEX_V3 = /^(?=\\page(?:break)?(?: *{[^\n{}]*})?$)/m;
 
-const setProgrammaticCursorLine = StateEffect.define();
+const flashCursorLineEffect = StateEffect.define();
 
-const programmaticCursorLineField = StateField.define({
+const flashCursorLineField = StateField.define({
 	create() {
 		return Decoration.none;
 	},
 	update(decorations, transitionState) {
-		//deco is the decoratiions object
-		//tr is the transition state object, tr.effects is an array of stateEffects
-		//seems to be the easiest way of setting a class programatically only when called
-		for (const effects of transitionState.effects) {
-			if(effects.is(setProgrammaticCursorLine)) {
-				const pos = effects.value;
-				if(pos == null) return Decoration.none;
-				const line = transitionState.state.doc.lineAt(pos);
+		const effect = transitionState.effects.find(e=>e.is(flashCursorLineEffect));
+		if(!effect) return decorations;
 
-				return Decoration.set([
-					Decoration.line({
-						class : 'sourceMoveFlash'
-					}).range(line.from)
-				]);
-			}
-		}
-		return decorations;
+		const pos = effect.value;
+		if(pos == null) return Decoration.none;
+		
+		const line = transitionState.state.doc.lineAt(pos);
+
+		return Decoration.set([
+			Decoration.line({ class : 'sourceMoveFlash'	}).range(line.from)
+		]);
 	},
 	provide : (decorationSet)=>EditorView.decorations.from(decorationSet)
 });
@@ -92,6 +87,11 @@ const createSettingsExtensions = (settings)=>[
 		'&, .cm-content' : {fontSize : `${settings.fontSize || 1}em`}
 	})],
 ].filter(Boolean);
+
+const highlightExtension = {
+	'V3'        : syntaxHighlighting(customHighlightStyle),
+	'legacy'    : syntaxHighlighting(legacyCustomHighlightStyle)
+};
 
 const CodeEditor = forwardRef(
 	(
@@ -106,43 +106,33 @@ const CodeEditor = forwardRef(
 			editorTheme = 'default',
 			style,
 			renderer,
-			settings = {},
-			...props
+			settings = {}
 		},
 		ref,
 	)=>{
-		const editorRef = useRef(null);
-		const viewRef = useRef(null);
-		const docsRef = useRef({});
-		const tabRef = useRef(tab);
-		const scrollRef = useRef({});
-		const pageMap = useRef([]);
+		const editorRef = useRef(null); // the div that holds codeMirror view instance
+		const viewRef   = useRef(null); // the codeMirror view instance
+		const docsRef   = useRef({});   // holds the state of each tab so we can switch between them without losing state
+		const tabRef    = useRef(tab);  // holds the current tab so we can save the state of the previous tab when switching
+		const scrollRef = useRef({});	// holds the scroll position of each tab so we can restore it when switching back
+		const pageMap   = useRef([]);   // holds the starting position of each page so we can scroll to them and find the current page
 
 		const recomputePages = (doc)=>{
 			if(tab !== 'brewText') return;
 			const pages = [0];
-			const text = doc.toString();
-			let offset = 0;
 
-			for (const line of text.split('\n')) {
-				if(PAGEBREAK_REGEX_V3.test(line)) {
-					pages.push(offset);
-				}
-				offset += line.length + 1;
+			for (let i = 1; i <= doc.lines; i++) {
+				const line = doc.line(i);
+				if(PAGEBREAK_REGEX_V3.test(line.text))
+					pages.push(line.from);
 			}
 
 			pageMap.current = pages;
 		};
 
 		const findPageFromPos = (pos)=>{
-			const pages = pageMap.current;
-			let page = 1;
-
-			for (let i = 1; i < pages.length; i++) {
-				if(pos >= pages[i]) page = i + 1;
-			}
-
-			return page;
+			const index = pageMap.current.findIndex((p)=> p > pos);
+			return index >= 0 ? index : pageMap.current.length;
 		};
 
 		const foldAll = (view = viewRef.current)=>{
@@ -183,10 +173,6 @@ const CodeEditor = forwardRef(
 				}
 			});
 
-			const highlightExtension = renderer === 'V3'
-  			? syntaxHighlighting(customHighlightStyle)
-  			: syntaxHighlighting(legacyCustomHighlightStyle);
-
 			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
 			const themeExtension = themes[editorTheme] || themes['default'];
 
@@ -208,7 +194,7 @@ const CodeEditor = forwardRef(
 				}),
 
 				//highlights
-				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension]),
+				highlightCompartment.of([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer] ?? []]),
 				themeCompartment.of(themeExtension),
 
 				//keyboard shortcut
@@ -222,50 +208,38 @@ const CodeEditor = forwardRef(
 				crosshairCursor(),
 				EditorState.allowMultipleSelections.of(true),
 				dropCursor(),
-				programmaticCursorLineField,
+				flashCursorLineField,
 			];
 		};
 
+		// Initialize the editor when the component mounts
 		useEffect(()=>{
 			if(!editorRef.current) return;
 
-			const state = EditorState.create({
-				doc        : value,
-				extensions : createExtensions(),
-			});
-
-			recomputePages(state.doc);
-
-			viewRef.current = new EditorView({
-				state,
+			const view = viewRef.current = new EditorView({
 				parent : editorRef.current,
+				state  : EditorState.create({
+					doc        : value,
+					extensions : createExtensions(),
+				})
 			});
 
-			const view = viewRef.current;
+			recomputePages(view.state.doc);
 
-			let ticking = false;
-
-			const handleScroll = ()=>{
-				if(ticking) return;
-
-				ticking = true;
-				requestAnimationFrame(()=>{
-					const top = view.scrollDOM.scrollTop;
-					scrollRef.current[tabRef.current] = top;
-					const block = view.lineBlockAtHeight(top);
-					const page = findPageFromPos(block.from);
-					onViewChange(page);
-					ticking = false;
-				});
-			};
+			// While scrolling, update parent with scroll position every 200ms
+			const handleScroll = _.throttle(()=>{
+				const top = view.scrollDOM.scrollTop;
+				scrollRef.current[tabRef.current] = top;
+				const page = findPageFromPos(view.lineBlockAtHeight(top).from);
+				onViewChange(page);
+			}, 200);
 
 			view.scrollDOM.addEventListener('scroll', handleScroll);
 
-			docsRef.current[tab] = state;
-
 			return ()=>{
+				handleScroll.cancel();
 				view.scrollDOM.removeEventListener('scroll', handleScroll);
-				viewRef.current?.destroy();
+				view.destroy();
 			};
 		}, []);
 
@@ -319,17 +293,13 @@ const CodeEditor = forwardRef(
 			onThemeChange(isDark);
 		}, [editorTheme, tab]);
 
+		//rebuild syntax highlight when changing tab or renderer
 		useEffect(()=>{
-			//rebuild syntax highlight when changing tab or renderer
 			const view = viewRef.current;
 			if(!view) return;
 
-			const highlightExtension =renderer === 'V3'
-    		? syntaxHighlighting(customHighlightStyle)
-    		: syntaxHighlighting(legacyCustomHighlightStyle);
-
 			view.dispatch({
-				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension])
+				effects : highlightCompartment.reconfigure([customHighlightPlugin(renderer, tab, settings), highlightExtension[renderer] ?? []]),
 			});
 		}, [renderer, tab]);
 
@@ -365,14 +335,14 @@ const CodeEditor = forwardRef(
 
 				view.dispatch({
 					selection : { anchor: pos },
-					effects   : [setProgrammaticCursorLine.of(pos), EditorView.scrollIntoView(pos, { y: 'start' })],
+					effects   : [flashCursorLineEffect.of(pos), EditorView.scrollIntoView(pos, { y: 'start' })],
 				});
 
 				view.focus();
 
 				setTimeout(()=>{
 					view.dispatch({
-						effects : setProgrammaticCursorLine.of(null)
+						effects : flashCursorLineEffect.of(null)
 					});
 				}, 400);
 			},
