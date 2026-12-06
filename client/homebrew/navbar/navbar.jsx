@@ -37,7 +37,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 		}
 
 		return (
-			<Dropdown groupName={'File'} customTrigger={<>File</>} icon={null} key={'file'}>
+			<Dropdown groupName={'File'} key={'file'}>
 				<Nav.section>
 					<Dropdown className='new' groupName={'Create new brews'} icon={'fas fa-plus-square'} key={'new'}>
 						<NewBrewNavItem />
@@ -66,7 +66,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 
 	const renderEdit = ()=>{
 		return (
-			<Dropdown groupName={'Edit'} customTrigger={<>Edit</>} icon={null} key={'edit'}>
+			<Dropdown groupName={'Edit'} key={'edit'}>
 				<Nav.section>
 					<Nav.item icon={'fas fa-undo'} onClick={()=>editor?.undo()} kbd={`${mod} + z`} disabled={!editor}>
 						Undo
@@ -90,7 +90,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 	};
 
 	const renderHelp = ()=>{
-		return <Dropdown groupName={'Help'} customTrigger={<>Help</>} icon={null} key={'help'}>
+		return <Dropdown groupName={'Help'} key={'help'}>
 			<Nav.section>
 				<Nav.item icon='fab fa-discord' href='https://discord.com/invite/by3deKx' newTab={true} rel='noopener noreferrer'>Our Discord Server</Nav.item>
 				<Nav.item icon='fab fa-reddit' href='https://www.reddit.com/r/homebrewery' newTab={true} rel='noopener noreferrer'>Our Subreddit</Nav.item>

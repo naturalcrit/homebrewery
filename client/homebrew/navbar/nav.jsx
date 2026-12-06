@@ -7,8 +7,8 @@ const Nav = {
 			{children}
 		</li>;
 	},
-	item : ({ icon, kbd, href, newTab, onClick, children, className, disabled, noDismiss, ...props })=>{
-		const classes = cx('navItem', className);
+	item : ({ icon, kbd, href, newTab, onClick, children, className='', disabled, noDismiss, ...props })=>{
+		const classes =`navItem ${className}`;
 		if(disabled) {
 			return <button className={classes} disabled>{icon && <i className={icon}></i>}{children}</button>;
 		}
@@ -25,8 +25,8 @@ const Nav = {
 			</button>;
 		}
 	},
-	header : ({ span, className, children, ...props })=>{
-		return <span className={cx([`navItem header`, className])} no-dismiss='true'>
+	header : ({ span, className='', children, ...props })=>{
+		return <span className={`navItem header ${className}`} no-dismiss='true'>
 			{children}
 		</span>;
 	},
