@@ -129,7 +129,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 			</ul>
 			{pageName !== 'sharePage' && <Nav.header className='brewTitle navItem'>{title}</Nav.header>}
 			<MetadataNavItem brew={brew} pageName={pageName}></MetadataNavItem>
-			<ul>
+			<ul id='accountNavItem'>
 				<AccountNavItem />
 			</ul>
 		</nav>

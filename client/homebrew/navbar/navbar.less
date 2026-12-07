@@ -147,12 +147,6 @@
 				background-color: #333;
 			}
 		}
-		&.account {
-			min-width: 100px;
-			&.username {
-				text-transform: none;
-			}
-		}
 		&.save {
 			padding-left:10px;
 			
@@ -169,6 +163,21 @@
 				color: #666;
 				cursor: initial;
 			}
+		}
+	}
+	#accountNavItem {
+		margin-right:10px;
+	
+		> li > button {
+			min-width:100px;
+			text-align: center;
+			justify-content: center;
+			white-space: nowrap;
+			text-transform: none;
+		}
+
+		ul {
+			min-width:100px;
 		}
 	}
 
@@ -297,7 +306,6 @@
 			text-transform: capitalize;
 			min-width: 130px;
 			border: 1px solid currentColor;
-
 
 			.menu-wrapper {
 				min-height: 2.2em;
