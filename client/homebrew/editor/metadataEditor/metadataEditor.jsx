@@ -83,13 +83,24 @@ const MetadataEditor = ({
 		});
 	};
 
-	const handleReplicateTheme = (props)=>{
-		request.get(`/css/${this.props.metadata.theme}`)
+	const setThemeToParent= ()=>{
+		const mergedThemes = _.merge(Themes, userThemes);
+
+		handleTheme({
+			renderer : metadata?.renderer,
+			path     : mergedThemes[metadata.renderer][metadata.theme]?.useTheme ?? 'Blank'
+		});
+
+	};
+
+	const handleReplicateTheme = ()=>{
+
+		request.get(`/css/${metadata.theme}`)
 			.send()
 			.end((err, res)=>{
 				if(!err) {
-					props.metadata.style = `${res.text}\n\n${props.metadata.style}`;
-					props.onChange(props.metadata, 'style');
+					metadata.style = `${res.text}\n\n${metadata.style}`;
+					onChange(metadata, 'style');
 					setThemeToParent();
 				}
 			});
@@ -258,13 +269,23 @@ const MetadataEditor = ({
 				</div>;
 		}
 
-		return <div className='field themes'>
-			<label htmlFor='combobox-themes'>theme</label>
-			{dropdown}
-			<button id='theme-download-button' onClick={this.handleReplicateTheme} data-tooltip-top={`Copy the theme into your style tab and use it's parent theme.`}>
-				<i className='fas fa-download' />Replicate Theme
-			</button>
-		</div>;
+		const canReplicateTheme = themeBundle?.author;
+
+		return <>
+			<div className='field themes'>
+				<label htmlFor='combobox-themes'>theme</label>
+				{dropdown}
+			</div>
+			<div className='field themes'>
+				<label htmlFor='combobox-themes'></label>
+				<div className='value'>
+					<button id='themedownloadbutton' onClick={handleReplicateTheme} data-tooltip-top={`Copy the theme into your style tab.`} disabled={!canReplicateTheme}>
+						<i className='fas fa-copy' /> Replicate Theme
+					</button>
+					&nbsp;Copy the theme into your style tab. Changes your active theme to the theme's parent.
+				</div>
+			</div>
+		</>;
 	};
 
 	const renderLanguageDropdown = ()=>{
@@ -439,16 +460,8 @@ const MetadataEditor = ({
 			</div>}
 		</div>
 	);
-};
-
-const setThemeToParent= ()=>{
-	const mergedThemes = _.merge(Themes, this.props.userThemes);
-
-	this.handleTheme({
-		renderer : this.props.metadata?.renderer,
-		path     : mergedThemes[this.props.metadata.renderer][this.props.metadata.theme]?.useTheme ?? 'Blank'
-	});
 
 };
+
 
 export default MetadataEditor;
