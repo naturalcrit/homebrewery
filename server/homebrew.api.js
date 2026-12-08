@@ -519,28 +519,14 @@ const api = {
 			['_id', 'googleId', 'editId', 'shareId', 'authors']
 		);
 
+		const getAuth = ()=>GoogleActions.authCheck(account, undefined, false);
+
 		for (const brew of brews) {
-			const isOwner = brew.authors[0] === username;
-
-			try {
-				if(brew.googleId && isOwner) {
-					await api.deleteGoogleBrew(
-						account,
-						brew.googleId,
-						brew.editId
-					);
-				}
-
-				brew.authors = _.pull(brew.authors, username);
-
-				if(brew.authors.length === 0) {
-					await HomebrewModel.deleteOne({ _id: brew._id });
-				} else {
-					brew.markModified('authors');
-					await brew.save();
-				}
-			} catch (error) {
-				console.error(`Failed to delete${googleId ? ' google' : ''} brew with shareId ${brew.shareId}:`, error);
+			try{
+				const loaded = await api.loadBrew(brew.editId, brew.googleId, account, getAuth, 'edit');
+				await api.removeBrew(loaded, account, brew.googleId ? getAuth(): undefined, 'edit');
+			} catch (err) {
+				console.error(`Failed to delete brew with shareId ${brew.shareId}:`, err);
 
 				return {
 					success  : false,
@@ -549,11 +535,8 @@ const api = {
 				};
 			}
 		}
-
-		return {
-			success : true
-		};
-	},
+		return {success : true};
+	}
 };
 
 router.use(dbCheck);
