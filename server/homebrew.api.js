@@ -451,29 +451,8 @@ const api = {
 
 		res.status(200).send(saved);
 	},
-	deleteGoogleBrew : async (account, id, editId, res)=>{
-		const auth = await GoogleActions.authCheck(account, res);
-		await GoogleActions.deleteGoogleBrew(auth, id, editId);
-		return true;
-	},
-	deleteBrew : async (req, res, next)=>{
-		// Delete an orphaned stub if its Google brew doesn't exist
-		try {
-			await api.getBrew('edit')(req, res, ()=>{});
-		} catch (err) {
-			// Only if the error code is HBErrorCode '02', that is, Google returned "404 - Not Found"
-			if(err.HBErrorCode == '02') {
-				const { id, googleId } = api.getId(req);
-				console.warn(`No google brew found for id ${googleId}, the stub with id ${id} will be deleted.`);
-				await HomebrewModel.deleteOne({ editId: id });
-				return next();
-			}
-			throw (err);
-		}
-
-		let brew = req.brew;
+	removeBrew : async (brew, account, res)=>{
 		const { googleId, editId } = brew;
-		const account = req.account;
 		const isOwner = account && (brew.authors.length === 0 || brew.authors[0] === account.username);
 		// If the user is the owner and the file is saved to google, mark the google brew for deletion
 		const shouldDeleteGoogleBrew = googleId && isOwner;
@@ -512,7 +491,29 @@ const api = {
 				});
 			if(!deleted) return;
 		}
+	},
+	deleteGoogleBrew : async (account, id, editId, res)=>{
+		const auth = await GoogleActions.authCheck(account, res);
+		await GoogleActions.deleteGoogleBrew(auth, id, editId);
+		return true;
+	},
+	deleteBrew : async (req, res, next)=>{
+		// Delete an orphaned stub if its Google brew doesn't exist
+		try {
+			await api.getBrew('edit')(req, res, ()=>{});
+		} catch (err) {
+			// Only if the error code is HBErrorCode '02', that is, Google returned "404 - Not Found"
+			if(err.HBErrorCode == '02') {
+				const { id, googleId } = api.getId(req);
+				console.warn(`No google brew found for id ${googleId}, the stub with id ${id} will be deleted.`);
+				await HomebrewModel.deleteOne({ editId: id });
+				return next();
+			}
+			throw (err);
+		}
 
+		await api.removeBrew(req.brew, req.account, res);
+		if(res.headersSent) return;
 		res.status(204).send();
 	}
 };
