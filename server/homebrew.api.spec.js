@@ -1041,12 +1041,11 @@ describe('Tests for api', ()=>{
 	});
 
 	describe('deleteGoogleBrew', ()=>{
-		it('should check auth and delete brew', async ()=>{
-			const result = await api.deleteGoogleBrew({ username: 'test user' }, 'id', 'editId', res);
+		it('should delete brew using provided auth', async ()=>{
+			const result = await api.deleteGoogleBrew({ username: 'test user' }, 'id', 'editId', 'auth');
 
 			expect(result).toBe(true);
-			expect(google.authCheck).toHaveBeenCalledWith({ username: 'test user' }, expect.objectContaining({}));
-			expect(google.deleteGoogleBrew).toHaveBeenCalledWith('client', 'id', 'editId');
+			expect(google.deleteGoogleBrew).toHaveBeenCalledWith('auth', 'id', 'editId');
 		});
 	});
 	describe('deleteBrew', ()=>{
@@ -1210,7 +1209,7 @@ describe('Tests for api', ()=>{
 			});
 			const req = { account: { username: 'test' } };
 
-			await api.deleteBrew(req, res);
+			await expect(api.deleteBrew(req, res)).rejects.toBe('err');
 
 			expect(api.getBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();

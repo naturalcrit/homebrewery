@@ -434,13 +434,8 @@ const api = {
 		if(!saved) return;
 
 		if(originalGoogleId && removeFromGoogle) {
-			const deleted = await api.deleteGoogleBrew(req.account, originalGoogleId, brew.editId, res)
-				.catch((err)=>{
-					console.error(err);
-					res.status(err?.status || err?.response?.status || 500).send(err.message || err);
-				});
-
-			if(!deleted) return;
+			const auth = GoogleActions.authCheck(req.account, res);
+			await api.deleteGoogleBrew(req.account, originalGoogleId, brew.editId, auth);
 		}
 
 		saved.textBin = undefined; // Remove textBin from the saved object to save bandwidth
@@ -449,7 +444,7 @@ const api = {
 
 		res.status(200).send(saved);
 	},
-	removeBrew : async (brew, account, res)=>{
+	removeBrew : async (brew, account, auth)=>{
 		const { googleId, editId } = brew;
 		const isOwner = account && (brew.authors.length === 0 || brew.authors[0] === account.username);
 		// If the user is the owner and the file is saved to google, mark the google brew for deletion
@@ -482,16 +477,10 @@ const api = {
 			}
 		}
 		if(shouldDeleteGoogleBrew) {
-			const deleted = await api.deleteGoogleBrew(account, googleId, editId, res)
-				.catch((err)=>{
-					console.error(err);
-					res.status(500).send(err);
-				});
-			if(!deleted) return;
+			await api.deleteGoogleBrew(account, googleId, editId, auth)
 		}
 	},
-	deleteGoogleBrew : async (account, id, editId, res)=>{
-		const auth = await GoogleActions.authCheck(account, res);
+	deleteGoogleBrew : async (account, id, editId, auth)=>{
 		await GoogleActions.deleteGoogleBrew(auth, id, editId);
 		return true;
 	},
@@ -510,8 +499,11 @@ const api = {
 			throw (err);
 		}
 
-		await api.removeBrew(req.brew, req.account, res);
-		if(res.headersSent) return;
+		const auth = req.account?.googleId
+			? GoogleActions.authCheck(req.account, res)
+			: undefined;
+
+		await api.removeBrew(req.brew, req.account, auth);
 		res.status(204).send();
 	}
 };
