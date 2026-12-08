@@ -1042,7 +1042,7 @@ describe('Tests for api', ()=>{
 
 	describe('deleteGoogleBrew', ()=>{
 		it('should delete brew using provided auth', async ()=>{
-			const result = await api.deleteGoogleBrew({ username: 'test user' }, 'id', 'editId', 'auth');
+			const result = await api.deleteGoogleBrew('id', 'editId', 'auth');
 
 			expect(result).toBe(true);
 			expect(google.deleteGoogleBrew).toHaveBeenCalledWith('auth', 'id', 'editId');
