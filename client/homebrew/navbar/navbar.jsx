@@ -12,6 +12,11 @@ import AccountNavItem from './account.navitem.jsx';
 const { both: RecentNavItem } = RecentNavItems;
 import Nav from './nav.jsx';
 
+import Cauldron2Logo from '@components/svg/cauldron2.svg.jsx';
+import Cauldron3Logo from '@components/svg/cauldron3.svg.jsx';
+import Hblogo from '@components/svg/hblogo.svg.jsx';
+import NaturalcritLogo from '@components/svg/naturalcrit-d20.svg.jsx';
+
 const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })=>{
 	const isMac = navigator.platform.toUpperCase().includes('MAC');
 	const mod = isMac ? '⌘' : 'Ctrl';
@@ -117,7 +122,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 		<nav>
 			<ul>
 				<li className='menu-wrapper'>
-					<a className=' navItem' href='/'>Home</a>
+					<a className=' navItem' href='/'><Hblogo/></a>
 				</li>
 				{renderFile()}
 				{renderEdit()}
