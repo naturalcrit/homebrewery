@@ -31,7 +31,6 @@ const MetadataEditor = ({
 		published   : false,
 		thumbnail   : '',
 		theme       : '5ePHB',
-		style       : ''
 	},
 	onChange = ()=>{},
 	reportError = ()=>{},
@@ -82,19 +81,6 @@ const MetadataEditor = ({
 			published : val
 		});
 	};
-
-	const handleReplicateTheme = (props)=>{
-		request.get(`/css/${this.props.metadata.theme}`)
-			.send()
-			.end((err, res)=>{
-				if(!err) {
-					props.metadata.style = `${res.text}\n\n${props.metadata.style}`;
-					props.onChange(props.metadata, 'style');
-					setThemeToParent();
-				}
-			});
-	};
-
 	const handleTheme = (theme)=>{
 		metadata.renderer = theme.renderer;
 		metadata.theme    = theme.path;
@@ -261,12 +247,8 @@ const MetadataEditor = ({
 		return <div className='field themes'>
 			<label htmlFor='combobox-themes'>theme</label>
 			{dropdown}
-			<button id='theme-download-button' onClick={this.handleReplicateTheme} data-tooltip-top={`Copy the theme into your style tab and use it's parent theme.`}>
-				<i className='fas fa-download' />Replicate Theme
-			</button>
 		</div>;
 	};
-
 	const renderLanguageDropdown = ()=>{
 		const langCodes = ['en', 'de', 'de-ch', 'fr', 'ja', 'es', 'it', 'sv', 'ru', 'zh-Hans', 'zh-Hant'];
 		const listLanguages = ()=>{
@@ -439,16 +421,6 @@ const MetadataEditor = ({
 			</div>}
 		</div>
 	);
-};
-
-const setThemeToParent= ()=>{
-	const mergedThemes = _.merge(Themes, this.props.userThemes);
-
-	this.handleTheme({
-		renderer : this.props.metadata?.renderer,
-		path     : mergedThemes[this.props.metadata.renderer][this.props.metadata.theme]?.useTheme ?? 'Blank'
-	});
-
 };
 
 export default MetadataEditor;
