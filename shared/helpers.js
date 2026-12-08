@@ -158,7 +158,8 @@ const fetchThemeBundle = async (setError = ()=>{}, setThemeBundle = ()=>{}, rend
 		return;
 	}
 	const themeBundle = res.body;
-	themeBundle.joinedStyles = themeBundle.styles.map((style)=>`<style>${style}</style>`).join('\n\n');
+	console.log(themeBundle.styles);
+	themeBundle.joinedStyles = themeBundle.styles.map((style)=>`<style id="${renderer}_${style.name}">${style.css}</style>`).join('\n\n');
 	setThemeBundle(themeBundle);
 	setError(null);
 };
