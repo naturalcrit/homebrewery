@@ -1199,19 +1199,18 @@ describe('Tests for api', ()=>{
 				...googleBrew,
 				authors : ['test']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.loadBrew = jest.fn(()=>async()=>brew);
+			api.getId = jest.fn(()=>({ id: 'editId1234', googleId: 'googleId' }));
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			api.deleteGoogleBrew = jest.fn(async ()=>{
 				 throw 'err';
 			});
-			const req = { account: { username: 'test' } };
+			const req = { account: { username: 'test' }};
 
 			await expect(api.deleteBrew(req, res)).rejects.toBe('err');
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 			expect(api.deleteGoogleBrew).toHaveBeenCalled();
