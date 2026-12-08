@@ -834,7 +834,7 @@ describe('Tests for api', ()=>{
 			expect(res.send).toHaveBeenCalledWith({
 				name     : 'User Theme A',
 				author   : 'authorName',
-				styles   : ['/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style'],
+				styles   : [{name: 'userThemeAID', css: '/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style' }],
 				snippets : []
 			});
 		});
@@ -857,9 +857,9 @@ describe('Tests for api', ()=>{
 				name   : 'User Theme A',
 				author : 'authorName',
 				styles : [
-					'/* From Brew: https://localhost/share/userThemeCID */\n\nUser Theme C Style',
-					'/* From Brew: https://localhost/share/userThemeBID */\n\nUser Theme B Style',
-					'/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style'
+					{ name: 'userThemeCID', css: '/* From Brew: https://localhost/share/userThemeCID */\n\nUser Theme C Style' },
+					{ name: 'userThemeBID', css: '/* From Brew: https://localhost/share/userThemeBID */\n\nUser Theme B Style' },
+					{ name: 'userThemeAID', css: '/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style' }
 				],
 				snippets : []
 			});
@@ -875,8 +875,8 @@ describe('Tests for api', ()=>{
 				name   : '5ePHB',
 				author : undefined,
 				styles : [
-					`/* From Theme Blank */\n\n@import url("/themes/V3/Blank/style.css");`,
-					`/* From Theme 5ePHB */\n\n@import url("/themes/V3/5ePHB/style.css");`
+					{ name: 'Blank', css: `/* From Theme Blank */\n\n@import url("/themes/V3/Blank/style.css");` },
+					{ name: '5ePHB', css: `/* From Theme 5ePHB */\n\n@import url("/themes/V3/5ePHB/style.css");` }
 				],
 				snippets : [
 					'V3_Blank',
@@ -903,12 +903,12 @@ describe('Tests for api', ()=>{
 				name   : 'User Theme A',
 				author : 'authorName',
 				styles : [
-					`/* From Theme Blank */\n\n@import url("/themes/V3/Blank/style.css");`,
-					`/* From Theme 5ePHB */\n\n@import url("/themes/V3/5ePHB/style.css");`,
-					`/* From Theme 5eDMG */\n\n@import url("/themes/V3/5eDMG/style.css");`,
-					'/* From Brew: https://localhost/share/userThemeCID */\n\nUser Theme C Style',
-					'/* From Brew: https://localhost/share/userThemeBID */\n\nUser Theme B Style',
-					'/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style'
+					{ name: 'Blank', css: `/* From Theme Blank */\n\n@import url("/themes/V3/Blank/style.css");` },
+					{ name: '5ePHB', css: `/* From Theme 5ePHB */\n\n@import url("/themes/V3/5ePHB/style.css");` },
+					{ name: '5eDMG', css: `/* From Theme 5eDMG */\n\n@import url("/themes/V3/5eDMG/style.css");` },
+					{ name: 'userThemeCID', css: '/* From Brew: https://localhost/share/userThemeCID */\n\nUser Theme C Style' },
+					{ name: 'userThemeBID', css: '/* From Brew: https://localhost/share/userThemeBID */\n\nUser Theme B Style' },
+					{ name: 'userThemeAID', css: '/* From Brew: https://localhost/share/userThemeAID */\n\nUser Theme A Style' }
 				],
 				snippets : [
 					'V3_Blank',

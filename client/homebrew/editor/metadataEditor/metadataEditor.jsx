@@ -31,6 +31,7 @@ const MetadataEditor = ({
 		published   : false,
 		thumbnail   : '',
 		theme       : '5ePHB',
+		style       : ''
 	},
 	onChange = ()=>{},
 	reportError = ()=>{},
@@ -81,6 +82,30 @@ const MetadataEditor = ({
 			published : val
 		});
 	};
+
+	const setThemeToParent= ()=>{
+		const mergedThemes = _.merge(Themes, userThemes);
+
+		handleTheme({
+			renderer : metadata?.renderer,
+			path     : mergedThemes[metadata.renderer][metadata.theme]?.useTheme ?? 'Blank'
+		});
+
+	};
+
+	const handleReplicateTheme = ()=>{
+
+		request.get(`/css/${metadata.theme}`)
+			.send()
+			.end((err, res)=>{
+				if(!err) {
+					metadata.style = `${res.text}\n\n${metadata.style}`;
+					onChange(metadata, 'style');
+					setThemeToParent();
+				}
+			});
+	};
+
 	const handleTheme = (theme)=>{
 		metadata.renderer = theme.renderer;
 		metadata.theme    = theme.path;
@@ -244,11 +269,25 @@ const MetadataEditor = ({
 				</div>;
 		}
 
-		return <div className='field themes'>
-			<label htmlFor='combobox-themes'>theme</label>
-			{dropdown}
-		</div>;
+		const canReplicateTheme = themeBundle?.author;
+
+		return <>
+			<div className='field themes'>
+				<label htmlFor='combobox-themes'>theme</label>
+				{dropdown}
+			</div>
+			<div className='field themes'>
+				<label htmlFor='combobox-themes'></label>
+				<div className='value'>
+					<button id='themedownloadbutton' onClick={handleReplicateTheme} data-tooltip-top={`Copy the theme into your style tab.`} disabled={!canReplicateTheme}>
+						<i className='fas fa-copy' /> Replicate Theme
+					</button>
+					&nbsp;Copy the theme into your style tab. Changes your active theme to the theme's parent.
+				</div>
+			</div>
+		</>;
 	};
+
 	const renderLanguageDropdown = ()=>{
 		const langCodes = ['en', 'de', 'de-ch', 'fr', 'ja', 'es', 'it', 'sv', 'ru', 'zh-Hans', 'zh-Hant'];
 		const listLanguages = ()=>{
@@ -421,6 +460,8 @@ const MetadataEditor = ({
 			</div>}
 		</div>
 	);
+
 };
+
 
 export default MetadataEditor;
