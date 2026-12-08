@@ -57,7 +57,7 @@ const UserPage = (props)=>{
 	);
 
 	return (
-		<ListPage brewCollection={brewCollection}  navItems={navItems} query={props.query} reportError={(err)=>setError(err)} />
+		<ListPage pageName={'userPage'} brewCollection={brewCollection}  navItems={navItems} query={props.query} reportError={(err)=>setError(err)} />
 	);
 };
 
