@@ -80,7 +80,8 @@ const SnippetBar = ({
 		}
 
 		const userSnippetsasJSON = brewSnippetsToJSON(brew.title || 'New Document', brew.snippets, themeBundle.snippets);
-		compiledSnippets.push(userSnippetsasJSON);
+		compiledSnippets.push(userSnippetsasJSON.snippets);
+		compiledSnippets.push(userSnippetsasJSON.styles);
 
 		return compiledSnippets;
 	};

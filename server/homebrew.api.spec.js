@@ -507,6 +507,11 @@ describe('Tests for api', ()=>{
 				columnGutter: .125in
 				license: None
 				legalAuthors: ''
+				snippets:
+				  snippets:
+				    snippets: []
+				  styles:
+				    snippets: []
 				bleedSize:
 				  top: .125in
 				  bottom: .125in
@@ -570,6 +575,11 @@ describe('Tests for api', ()=>{
 				columnGutter: .125in
 				license: None
 				legalAuthors: ''
+				snippets:
+				  snippets:
+				    snippets: []
+				  styles:
+				    snippets: []
 				bleedSize:
 				  top: .125in
 				  bottom: .125in
@@ -703,6 +713,11 @@ describe('Tests for api', ()=>{
 				tags        : [],
 				text        : '```metadata\n' +
     							'title: asdf\n' +
+							    'snippets:\n' +
+    							'  snippets:\n' +
+    							'    snippets: []\n' +
+    							'  styles:\n' +
+    							'    snippets: []\n' +
     							'bleedSize: {}\n' +
     							'safetySpace: {}\n' +
     							'trimSize: {}' +
