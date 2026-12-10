@@ -124,7 +124,7 @@
     "fs-extra": "^11.4.1",
     "hash-wasm": "^4.13.0",
     "idb-keyval": "^6.2.5",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "jwt-simple": "^0.6.1",
     "less": "^4.9.1",
     "lodash": "^4.18.1",
