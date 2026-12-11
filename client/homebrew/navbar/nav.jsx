@@ -1,79 +1,36 @@
-import './navbar.less';
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
+import cx from 'classnames';
 
 const Nav = {
-	base : ({ children, className='', ...props })=>{
-		return <nav className={className}>
-			{children}
-		</nav>;
-	},
-
 	section : ({ children, className='', ...props })=>{
-		return <div className={`navSection ${className}`}>
+		return <li className={`navSection ${className}`}>
 			{children}
-		</div>;
+		</li>;
 	},
-
-	item : ({ icon,	href, newTab, onClick, color='', children, className='', ...props })=>{
-		const classes = `navItem ${color} ${className}`; 
+	item : ({ icon, kbd, href, newTab, onClick, children, className='', disabled, noDismiss, ...props })=>{
+		const classes =`navItem ${className}`;
+		if(disabled) {
+			return <button className={classes} disabled>{icon && <i className={icon}></i>}{children}</button>;
+		}
 		if(href){
 			return <a className={classes} href={href} target={newTab ? '_blank' : '_self'} {...props}>
-				{children}
 				{icon && <i className={icon}></i>}
+				{children}
 			</a>;
 		} else {
-			return <button {...props} className={classes} onClick={onClick} >
-				{children}
+			return <button {...props} no-dismiss={noDismiss ? 'true' : undefined} className={classes} onClick={onClick} >
 				{icon && <i className={icon}></i>}
+				{children}
+				{kbd && <kbd>{kbd}</kbd>}
 			</button>;
 		}
 	},
-
-	dropdown : function dropdown(props) {
-		props = Object.assign({}, props, {
-			trigger : 'hover click'
-		});
-
-		const myRef = useRef(null);
-		const [showDropdown, setShowDropdown] = useState(false);
-
-		useEffect(()=>{
-			document.addEventListener('click', handleClickOutside);
-			return ()=>{
-				document.removeEventListener('click', handleClickOutside);
-			};
-		}, []);
-
-		function handleClickOutside(e) {
-			// Close dropdown when clicked outside
-			if(!myRef.current?.contains(e.target)) {
-				handleDropdown(false);
-			}
-		}
-
-		function handleDropdown(show) {
-			setShowDropdown(show ?? !showDropdown);
-		}
-
-		const dropdownChildren = React.Children.map(props.children, (child, i)=>{
-			if(i < 1) return;
-			return child;
-		});
-
-		return (
-			<div className={`navDropdownContainer ${props.className ?? ''}`}
-				ref={myRef}
-				onMouseEnter = { props.trigger.includes('hover') ? ()=>handleDropdown(true)  : undefined }
-				onMouseLeave = { props.trigger.includes('hover') ? ()=>handleDropdown(false) : undefined }
-				onClick      = { props.trigger.includes('click') ? ()=>handleDropdown(true)  : undefined }
-			>
-				{props.children[0] || props.children /*children is not an array when only one child*/}
-				{showDropdown && <div className='navDropdown'>{dropdownChildren}</div>}
-			</div>
-		);
-	}
+	header : ({ span, className='', children, ...props })=>{
+		return <span className={`navItem header ${className}`} no-dismiss='true'>
+			{children}
+		</span>;
+	},
 
 };
-
 
 export default Nav;

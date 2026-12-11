@@ -5,6 +5,7 @@ import moment from 'moment';
 import _ from 'lodash';
 
 import BrewItem from './brewItem/brewItem.jsx';
+import Navbar from '../../../navbar/navbar.jsx';
 
 const USERPAGE_SORT_DIR = 'HB_listPage_sortDir';
 const USERPAGE_SORT_TYPE = 'HB_listPage_sortType';
@@ -263,8 +264,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 
 	return (
 		<div className='sitePage listPage'>
-			{navItems}
-
+			<Navbar pageName={pageName} >{navItems}</Navbar>
 			{renderNav()}
 
 			<div className={`content V3 ${`${themeMode}Mode`}`}>
