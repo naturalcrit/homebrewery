@@ -84,8 +84,8 @@ const Homebrew = (props)=>{
 
 					<Route path='/edit/:id' element={<WithRoute el={EditPage} brew={brew} userThemes={userThemes}/>} />
 
-					<Route path='/share/:id' element={<WithRoute el={SharePage} brew={brew}  showToolbar={true} />} />
-					<Route path='/embed/:id' element={<WithRoute el={EmbedPage} brew={brew} showToolbar={false} />} />
+					<Route path='/share/:id' element={<WithRoute el={SharePage} brew={brew} />} />
+					<Route path='/embed/:id' element={<WithRoute el={EmbedPage} brew={brew}  />} />
 
 					<Route path='/changelog' element={<WithRoute el={SharePage} brew={brew} pageName={'changelog'} title={'Changelog: version ' + version} disableMeta={true} />} />
 					<Route path='/faq'       element={<WithRoute el={SharePage} brew={brew} pageName={'faq'} title={'Frequent Asked Questions'} disableMeta={true} />} />
