@@ -136,16 +136,15 @@ export default function pageRoutes({
 
 	//Download brew source page
 	app.get('/download/:format/:id', asyncHandler(getBrew('share', false, false)), async (req, res)=>{
-		const markdownFormats = {
+		const frontmatterFormats = {
 			hb   : 'homebrewery',
-			cm   : 'commonmark',
+			yaml : 'yaml',
 			toml : 'toml',
 			json : 'json'
 		};
 
 		const { brew } = req;
 
-		const lastBrew = brew.text;
 		sanitizeBrew(brew, 'share');
 		brew.text = await transformFrontmatter(brew, req.params.format);
 		const prefix = 'HB - ';
@@ -163,7 +162,7 @@ export default function pageRoutes({
 		res.set({
 			'Cache-Control'       : 'no-cache',
 			'Content-Type'        : 'text/plain',
-			'Content-Disposition' : `attachment; filename*=UTF-8''${encodeRFC3986ValueChars(fileName)}.${markdownFormats[req.params.format]}.md`
+			'Content-Disposition' : `attachment; filename*=UTF-8''${encodeRFC3986ValueChars(fileName)}.${frontmatterFormats[req.params.format]}.md`
 		});
 		res.status(200).send(brew.text);
 	});

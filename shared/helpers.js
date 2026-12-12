@@ -115,16 +115,16 @@ const splitTextStyleAndMetadata = (brew)=>{
 };
 
 const transformFrontmatter = (brew, format = 'hb')=>{
-	const markdownFormats = {
+	const frontmatterFormats = {
 		hb   : '```metadata',
-		cm   : '---',
+		yaml : '---',
 		toml : '+++',
 		json : ';;;'
 	};
 
 	let text = brew.text;
-	if((brew.style !== undefined) && (format == 'hb')) {
-		text = `\`\`\`css\n` +
+	if((brew.style !== undefined) && (format == 'hb') && (brew.renderer == 'V3')) { 	// ASSUMES styles move into the metadata yaml structure
+		text = `\`\`\`css\n` +																								// at rest in V4.
 			`${brew.style || ''}\n` +
 			`\`\`\`\n\n` +
 			`${text}`;
@@ -140,9 +140,9 @@ const transformFrontmatter = (brew, format = 'hb')=>{
 		metadata.trimSize  = { width: brew?.trimSize?.width, height: brew?.trimSize?.height };
 	}
 
-	text = `${markdownFormats[format]}\n` +
+	text = `${frontmatterFormats[format]}\n` +
 		`${format != 'json' ? yaml.dump(metadata) : JSON.stringify(metadata)}` +
-		`${markdownFormats[format].slice(0, 3)}\n\n` +
+		`${frontmatterFormats[format].slice(0, 3)}\n\n` +
 		`${text}`;
 
 	return text;
