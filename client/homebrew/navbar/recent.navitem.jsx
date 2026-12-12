@@ -155,11 +155,11 @@ const RecentItems = createReactClass({
 
 		return <>
 			{(this.props.showEdit && this.props.showView) ?
-				<Nav.header>edited</Nav.header> : null }
+				<Nav.header>recently edited</Nav.header> : null }
 			{this.props.showEdit ?
 				makeItems(this.state.edit) : null }
 			{(this.props.showEdit && this.props.showView) ?
-				<Nav.header>viewed</Nav.header>	: null }
+				<Nav.header>recently viewed</Nav.header>	: null }
 			{this.props.showView ?
 				makeItems(this.state.view) : null }
 		</>;

@@ -57,8 +57,6 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 					<Nav.item icon={'fas fa-clone'} href={`/new/${brew?.shareId}`} disabled={!brew?.shareId}>
 						Clone Brew
 					</Nav.item>
-				</Nav.section>
-				<Nav.section>
 					<Nav.item icon='far fa-file-lines' href={`/download/${shareLink}`} disabled={!brew?.shareId}>
 						<span style={{textTransform:"none"}}>Export As .txt</span>
 					</Nav.item>
@@ -99,19 +97,13 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 			<Nav.section>
 				<Nav.item icon='fab fa-discord' href='https://discord.com/invite/by3deKx' newTab={true} rel='noopener noreferrer'>Our Discord Server</Nav.item>
 				<Nav.item icon='fab fa-reddit' href='https://www.reddit.com/r/homebrewery' newTab={true} rel='noopener noreferrer'>Our Subreddit</Nav.item>
+				<Nav.item icon='fab fa-github' href='https://github.com/naturalcrit/homebrewery' newTab={true} rel='noopener noreferrer'>Our Github</Nav.item>
+				<Nav.item className='patreon' newTab={true} href='https://www.patreon.com/NaturalCrit' icon='fas fa-heart'>Our Patreon</Nav.item>
 			</Nav.section>
 			<HelpNavItem />
 			<Nav.section>
 				<Nav.item icon='far fa-file-alt' href='/changelog' newTab={false} rel='noopener noreferrer'>
 					Changelog
-				</Nav.item>
-				<Nav.item icon='fab fa-github' href='https://github.com/naturalcrit/homebrewery' newTab={true} rel='noopener noreferrer'>
-					Github
-				</Nav.item>
-			</Nav.section>
-			<Nav.section>
-				<Nav.item className='patreon' newTab={true} href='https://www.patreon.com/NaturalCrit' icon='fas fa-heart'>
-						Patreon
 				</Nav.item>
 			</Nav.section>
 			{navSlots.help}

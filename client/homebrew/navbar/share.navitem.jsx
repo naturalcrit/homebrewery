@@ -26,7 +26,7 @@ export default ({ brew, disabled, currentPage, pageName })=>{
 	return (
 		<Nav.section>
 			<Nav.item icon='fas fa-code' href={`/source/${getShareId(brew)}`} disabled={disabled}>
-				View Raw Text
+				View Source page
 			</Nav.item>
 			<Nav.item icon={'fas fa-pencil'} href={`/edit/${getEditId(brew)}`} disabled={disabled || !brew?.editId || pageName === 'editPage'}>
 				View edit page
