@@ -122,7 +122,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 		<nav>
 			<ul>
 				<li className='menu-wrapper'>
-					<a className=' navItem' href='/'><Hblogo/></a>
+					<a className=' navItem' href='/'><NaturalcritLogo/></a>
 				</li>
 				{renderFile()}
 				{renderEdit()}
