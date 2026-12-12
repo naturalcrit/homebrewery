@@ -181,7 +181,7 @@ const api = {
 			// Get relevant IDs for the brew
 			let { id, googleId } = api.getId(req);
 
-			const getAuth = ()=>GoogleActions.authCheck(req.account, res);
+			const getAuth = ()=>req.account?.googleId ? GoogleActions.authCheck(req.account, res) : undefined;
 
 			req.brew = await api.loadBrew(id, googleId, req.account, getAuth, accessType, stubOnly, split);
 
@@ -450,8 +450,22 @@ const api = {
 
 		res.status(200).send(saved);
 	},
-	removeBrew : async (brew, account, auth)=>{
-		const { googleId, editId } = brew;
+	removeBrew : async (id, googleId, account, getAuth, ignoreGoogleErrors = false)=>{
+		let brew;
+
+		// Delete an orphaned stub if its Google brew doesn't exist
+		try {
+			brew = await api.loadBrew(id, googleId, account, getAuth, 'edit', false, false);
+		} catch (err) {
+			// Only if the error code is HBErrorCode '02', that is, Google returned "404 - Not Found"
+			if(err.HBErrorCode == '02') {
+				console.warn(`No google brew found for id ${googleId}, the stub with id ${id} will be deleted.`);
+				await HomebrewModel.deleteOne({ editId: id });
+				return;
+			}
+			throw err;
+		}
+
 		const isOwner = account && (brew.authors.length === 0 || brew.authors[0] === account.username);
 		// If the user is the owner and the file is saved to google, mark the google brew for deletion
 		const shouldDeleteGoogleBrew = googleId && isOwner;
@@ -482,35 +496,47 @@ const api = {
 					});
 			}
 		}
-		if(shouldDeleteGoogleBrew) {
-			await api.deleteGoogleBrew(googleId, editId, auth)
-		}
+		if(shouldDeleteGoogleBrew)
+			await api.deleteGoogleBrew(googleId, brew.editId, getAuth())
+			.catch((err)=>{
+				if(!ignoreGoogleErrors) throw err;
+				console.warn(`Failed to delete Google brew with id ${googleId} for shareId ${brew.shareId}:`, err);
+			});
 	},
 	deleteGoogleBrew : async (id, editId, auth)=>{
 		await GoogleActions.deleteGoogleBrew(auth, id, editId);
 		return true;
 	},
 	deleteBrew : async (req, res, next)=>{
-		// Delete an orphaned stub if its Google brew doesn't exist
-		try {
-			await api.getBrew('edit')(req, res, ()=>{});
-		} catch (err) {
-			// Only if the error code is HBErrorCode '02', that is, Google returned "404 - Not Found"
-			if(err.HBErrorCode == '02') {
-				const { id, googleId } = api.getId(req);
-				console.warn(`No google brew found for id ${googleId}, the stub with id ${id} will be deleted.`);
-				await HomebrewModel.deleteOne({ editId: id });
-				return next();
-			}
-			throw (err);
-		}
+		const { id, googleId } = api.getId(req);
+		const getAuth = ()=>req.account?.googleId ? GoogleActions.authCheck(req.account, res) : undefined;
 
-		const auth = req.account?.googleId
-			? GoogleActions.authCheck(req.account, res)
-			: undefined;
-
-		await api.removeBrew(req.brew, req.account, auth);
+		await api.removeBrew(id, googleId, req.account, getAuth);
 		res.status(204).send();
+	},
+	deleteUserBrews : async (username, account)=>{
+		const brews = await HomebrewModel.getByUser(
+			username,
+			true,
+			['googleId', 'editId', 'shareId']
+		);
+
+		const getAuth = ()=>account?.googleId ? GoogleActions.authCheck(account, undefined, false) : undefined;
+
+		for (const brew of brews) {
+			try{
+				await api.removeBrew(brew.editId, brew.googleId, account, getAuth, true);
+			} catch (err) {
+				console.error(`Failed to delete brew with shareId ${brew.shareId}:`, err);
+
+				return {
+					success  : false,
+					brewId   : brew.shareId,
+					googleId : brew.googleId || null
+				};
+			}
+		}
+		return {success : true};
 	}
 };
 

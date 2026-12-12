@@ -262,16 +262,21 @@ const GoogleActions = {
 	},
 
 	getGoogleBrew : async (auth = defaultAuth, id, accessId, accessType)=>{
-		const drive = googleDrive.drive({ version: 'v3', auth: auth });
+		let drive = googleDrive.drive({ version: 'v3', auth: auth });
 
-		const obj = await drive.files.get({
-			fileId : id,
-			fields : 'properties, createdTime, modifiedTime, description, trashed'
-		})
-		.catch((err)=>{
-			console.log('Error loading from Google');
-			throw (err);
-		});
+		let obj;
+		try {			// Prefer using provided auth to limit service account requests (which has a lower quota)
+			obj = await drive.files.get({
+				fileId : id,
+				fields : 'properties, createdTime, modifiedTime, description, trashed'
+			})
+		} catch (err) {	// Retry with service account if the provided auth fails (e.g., credentials expired)
+			drive = googleDrive.drive({ version: 'v3', auth: defaultAuth });
+			obj = await drive.files.get({
+				fileId : id,
+				fields : 'properties, createdTime, modifiedTime, description, trashed'
+			})
+		};
 
 		if(obj) {
 			if(accessType == 'edit' && obj.data.properties.editId != accessId){
@@ -288,6 +293,7 @@ const GoogleActions = {
 			.catch((err)=>{
 				console.log('Error getting file contents from Google');
 				console.error(err);
+				throw err;
 			});
 
 			const brew = {
@@ -327,6 +333,7 @@ const GoogleActions = {
 		.catch((err)=>{
 			console.log('Error loading from Google');
 			console.error(err);
+			throw (err);
 		});
 
 		if(obj && obj.data.properties.editId != accessId) {
@@ -340,6 +347,7 @@ const GoogleActions = {
 		.catch((err)=>{
 			console.log('Can\'t delete Google file');
 			console.error(err);
+			throw err;
 		});
 	},
 
