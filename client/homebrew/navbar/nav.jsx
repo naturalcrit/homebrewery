@@ -1,5 +1,4 @@
 import React from 'react';
-import cx from 'classnames';
 
 const Nav = {
 	section : ({ children, className='', ...props })=>{
