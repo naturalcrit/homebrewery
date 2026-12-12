@@ -123,7 +123,7 @@ const transformFrontmatter = (brew, format = 'hb')=>{
 	};
 
 	let text = brew.text;
-	if((brew.style !== undefined) && (format == 'hb') && (brew.renderer == 'V3')) { 	// ASSUMES styles move into the metadata yaml structure
+	if((brew.style !== undefined) && (format == 'hb') && (brew.renderer == 'v3')) { 	// ASSUMES styles move into the metadata yaml structure
 		text = `\`\`\`css\n` +																								// at rest in V4.
 			`${brew.style || ''}\n` +
 			`\`\`\`\n\n` +
