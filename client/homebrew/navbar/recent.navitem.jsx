@@ -142,7 +142,7 @@ const RecentItems = createReactClass({
 	renderDropdown : function(){
 		const makeItems = (brews)=>{
 			if(brews.length === 0) return <Nav.item>No recent brews</Nav.item>
-			return <div className='nav-section'>
+			return <Nav.section>
 				{_.map(brews, (brew, i)=>{
 					return <a className='navItem' href={brew.url} key={`${brew.id}-${i}`} target='_blank' rel='noopener noreferrer' title={brew.title || '[ no title ]'}>
 						<span className='title'>{brew.title || '[ no title ]'}</span>
@@ -150,7 +150,7 @@ const RecentItems = createReactClass({
 						<button className='clear' title='Remove from Recents' onClick={(e)=>{this.removeItem(`${brew.url}`, e);}}><i className='fas fa-times'></i></button>
 					</a>;
 				})}
-			</div>;
+			</Nav.section>;
 		};
 
 		return <>

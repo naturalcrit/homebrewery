@@ -63,7 +63,7 @@ const Account = createReactClass({
 		//  Logged in
 		if(global.account){
 			return <Dropdown groupName={global.account.username} customTrigger={<>{global.account.username}</>} icon={null} key={global.account.username}>
-				<div className='nav-section'>
+				<Nav.section>
 				<Nav.item
 					href={`/user/${encodeURIComponent(global.account.username)}`}
 					icon='fas fa-beer'
@@ -84,7 +84,7 @@ const Account = createReactClass({
 				>
 					logout
 				</Nav.item>
-			</div>
+			</Nav.section>
 			</Dropdown>
 		}
 

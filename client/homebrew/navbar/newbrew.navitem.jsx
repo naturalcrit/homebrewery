@@ -65,7 +65,7 @@ const NewBrew = ()=>{
 
 
 	return (
-		<div className='nav-section'>
+		<Nav.section>
 			<Nav.item
 				className='new'
 				href='/new'
@@ -87,7 +87,7 @@ const NewBrew = ()=>{
 				<input id='uploadTxt' className='newFromLocal' type='file' onChange={handleFileChange} style={{ display: 'none' }} />
 					<span style={{textTransform:"none"}}>Import .txt  File</span>
 			</Nav.item>
-		</div>
+		</Nav.section>
 	);
 };
 

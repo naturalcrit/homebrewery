@@ -390,9 +390,9 @@ const EditorPage = (props)=>{
 							save now
 					</Nav.item>
 					{(pageName == 'editPage') && renderAutoSaveButton()}
-					{pageName === 'editPage' && <div className='nav-section'>
+					{pageName === 'editPage' && <Nav.section>
 						{renderGoogleDriveIcon()}
-					</div>}
+					</Nav.section>}
 				</Navbar.File>
 				<Navbar.Menu>
 					<li className='menu-wrapper'>
