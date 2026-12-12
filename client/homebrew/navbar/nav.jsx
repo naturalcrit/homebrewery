@@ -3,9 +3,9 @@ import cx from 'classnames';
 
 const Nav = {
 	section : ({ children, className='', ...props })=>{
-		return <li className={`navSection ${className}`}>
+		return <div className={`navSection ${className}`}>
 			{children}
-		</li>;
+		</div>;
 	},
 	item : ({ icon, kbd, href, newTab, onClick, children, className='', disabled, noDismiss, ...props })=>{
 		const classes =`navItem ${className}`;
