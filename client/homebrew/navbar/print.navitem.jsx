@@ -30,7 +30,7 @@ export default ({ currentBrew })=>{	const [printing, setPrinting] = useState(fal
 		<Nav.item onClick={printCurrentBrew} color='purple' icon='far fa-file-pdf'>
 			{printing ? 'loading' : 'get PDF'}
 		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/cm/${processShareId(currentBrew)}`}>
+		<Nav.item color='blue' icon='fas fa-download' href={`/download/yaml/${processShareId(currentBrew)}`}>
 			Markdown
 		</Nav.item>
 		<Nav.item color='blue' icon='fas fa-download' href={`/download/toml/${processShareId(currentBrew)}`}>

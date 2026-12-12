@@ -145,10 +145,10 @@ export default function pageRoutes({
 
 		const { brew } = req;
 
+		splitTextStyleAndMetadata(brew);
 		sanitizeBrew(brew, 'share');
 		brew.text = await transformFrontmatter(brew, req.params.format);
 		const prefix = 'HB - ';
-		console.log(brew);
 
 		const encodeRFC3986ValueChars = (str)=>{
 			return (

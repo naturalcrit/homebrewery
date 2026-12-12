@@ -123,9 +123,9 @@ const transformFrontmatter = (brew, format = 'hb')=>{
 	};
 
 	let text = brew.text;
-	if((brew.style !== undefined) && (format == 'hb') && (brew.renderer == 'v3')) { 	// ASSUMES styles move into the metadata yaml structure
-		text = `\`\`\`css\n` +																								// at rest in V4.
-			`${brew.style || ''}\n` +
+	if((brew.style !== undefined) && (format == 'hb') && ((brew.renderer == 'V3')||(brew.renderer == 'v3'))) {
+		text = `\`\`\`css\n` +						// ASSUMES styles move into the metadata yaml structure at rest in V4.
+			`${brew.style.trim() || ''}\n` +
 			`\`\`\`\n\n` +
 			`${text}`;
 	}
@@ -138,10 +138,11 @@ const transformFrontmatter = (brew, format = 'hb')=>{
 		metadata.bleedSize = { top: brew?.bleedSize?.top, bottom: brew?.bleedSize?.bottom, inner: brew?.bleedSize?.inner, outer: brew?.bleedSize?.outer };
 		metadata.safetySpace = { top: brew?.safetySpace?.top, bottom: brew?.safetySpace?.bottom, outer: brew?.safetySpace?.outer, inner: brew?.safetySpace?.inner };
 		metadata.trimSize  = { width: brew?.trimSize?.width, height: brew?.trimSize?.height };
+		if(brew.renderer == 'v4') metadata.style = brew.style;
 	}
 
 	text = `${frontmatterFormats[format]}\n` +
-		`${format != 'json' ? yaml.dump(metadata) : JSON.stringify(metadata)}` +
+		`${format != 'json' ? yaml.dump(metadata) : `${JSON.stringify(metadata, null, '  ')}\n`}` +
 		`${frontmatterFormats[format].slice(0, 3)}\n\n` +
 		`${text}`;
 
