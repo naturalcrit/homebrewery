@@ -1,6 +1,7 @@
 /*eslint max-lines: ["warn", {"max": 300, "skipBlankLines": true, "skipComments": true}]*/
 import brewRendererStylesUrl from './brewRenderer.less?url';
 import headerNavStylesUrl from './headerNav/headerNav.less?url';
+import embedRendererStylesUrl from '../pages/embedPage/embedPage.less?url';
 import './brewRenderer.less';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import _ from 'lodash';
@@ -30,6 +31,7 @@ const INITIAL_CONTENT = dedent`
 	<!DOCTYPE html><html><head>
 	<title>Rendered Brew Content</title>
 	<link href="${brewRendererStylesUrl}" rel="stylesheet" />
+	<link href="${embedRendererStylesUrl}" rel="stylesheet" />
 	<link href="${headerNavStylesUrl}" rel="stylesheet" />
 	<base target="_top">
 	</head><body style='overflow: hidden'><div></div></body></html>`;
