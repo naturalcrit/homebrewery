@@ -25,7 +25,7 @@ const brewSorters = {
 	'views'   : (brew)=>brew.views
 };
 
-const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navItems = <></>, reportError = null, query })=>{
+const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navItems = <></>, query })=>{
 	const [filterString, setFilterString] = useState(query?.filter || '');
 	const [filterTags, setFilterTags] = useState(query?.tag || []);
 	const [sortType, setSortType] = useState(query?.sort || null);
@@ -33,6 +33,8 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 	const [groupVisibility, setGroupVisibility] = useState({});
 	const [layoutMode, setLayoutMode] = useState(DEFAULT_LAYOUT_MODE);
 	const [themeMode, setThemeMode] = useState(DEFAULT_THEME_MODE);
+
+	const [error, setError] = useState(null);
 
 	useEffect(()=>{
 		if(typeof window === 'undefined') return;
@@ -79,7 +81,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 			<BrewItem
 				brew={brew}
 				key={idx}
-				reportError={reportError}
+				reportError={(e)=>setError(e)}
 				theme={themeMode}
 				updateListFilter={handleFilterTagChange}
 			/>
@@ -264,7 +266,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 
 	return (
 		<div className='sitePage listPage'>
-			<Navbar pageName={pageName} >{navItems}</Navbar>
+			<Navbar pageName={pageName} error={error} clearError={setError(null)}>{navItems}</Navbar>
 			{renderNav()}
 
 			<div className={`content V3 ${`${themeMode}Mode`}`}>

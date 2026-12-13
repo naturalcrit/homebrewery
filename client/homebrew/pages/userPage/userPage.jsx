@@ -10,8 +10,7 @@ const UserPage = (props)=>{
 		query    : '',
 		...props
 	};
-
-	const [error, setError] = useState(null);
+	console.log(props);
 
 	const usernameWithS = props.username + (props.username.endsWith('s') ? `’` : `’s`);
 	const groupedBrews = _.groupBy(props.brews, (brew)=>brew.published ? 'published' : 'private');
@@ -30,7 +29,7 @@ const UserPage = (props)=>{
 	];
 
 	return (
-		<ListPage pageName={'userPage'} brewCollection={brewCollection} query={props.query} reportError={(err)=>setError(err)} />
+		<ListPage pageName={'userPage'} brewCollection={brewCollection} query={props.query} />
 	);
 };
 

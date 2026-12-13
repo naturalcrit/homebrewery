@@ -282,6 +282,7 @@ export default async function createApp(vite) {
 			ogMeta      : req.ogMeta,
 			userThemes  : req.userThemes
 		};
+		console.log(props);
 
 		const ogTags = [];
 		const ogMeta = req.ogMeta ?? {};

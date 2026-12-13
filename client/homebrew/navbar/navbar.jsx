@@ -9,12 +9,13 @@ import HelpNavItem from './help.navitem.jsx';
 import RecentNavItems from './recent.navitem.jsx';
 import MetadataNavItem from './metadata.navitem.jsx';
 import AccountNavItem from './account.navitem.jsx';
+import ErrorNavItem from './errorNavitem/error-navitem.jsx';
 const { both: RecentNavItem } = RecentNavItems;
 import Nav from './nav.jsx';
 
 import NaturalcritLogo from '@components/svg/naturalcrit-d20.svg.jsx';
 
-const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })=>{
+const Navbar = ({ children, brew, pageName, editor, title, currentPage, error, clearError, props })=>{
 	const isMac = navigator.platform.toUpperCase().includes('MAC');
 	const mod = isMac ? '⌘' : 'Ctrl';
 
@@ -121,6 +122,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, props })
 				</li>
 				{navSlots.menu}
 			</ul>
+			<ErrorNavItem error={error} clearError={clearError}></ErrorNavItem>
 			{pageName !== 'sharePage' && <Nav.header className='brewTitle navItem'>{title}</Nav.header>}
 			<MetadataNavItem brew={brew} pageName={pageName}></MetadataNavItem>
 			<ul id='accountNavItem'>

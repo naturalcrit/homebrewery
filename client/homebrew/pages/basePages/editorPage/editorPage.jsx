@@ -15,7 +15,6 @@ const Meta = Headtags.Meta;
 //===---- Navbar
 import Nav            from '@navbar/nav.jsx';
 import Navbar         from '@navbar/navbar.jsx';
-import ErrorNavItem   from '@navbar/error-navitem.jsx';
 import googleDriveIcon from '../../../googleDrive.svg';
 
 const AUTOSAVE_KEY   = 'HB_editor_autoSaveOn';
@@ -382,7 +381,7 @@ const EditorPage = (props)=>{
 		<div className= {`${pageName} sitePage`}>
 			<Meta name='google-site-verification' content='NwnAQSSJZzAT7N-p5MY6ydQ7Njm67dtbu73ZSyE5Fy4' />
 			{(pageName == 'editPage') && <Meta name='robots' content='noindex, nofollow' />}
-			<Navbar brew={currentBrew} editor={editorRef.current} pageName={pageName} title={pageTitle} account={global.account} currentPage={currentBrewRendererPageNum}>
+			<Navbar brew={currentBrew} editor={editorRef.current} pageName={pageName} title={pageTitle} account={global.account} currentPage={currentBrewRendererPageNum} error={error} clearError={clearError}> 
 				<Navbar.File>
 					<Nav.item
 						onClick={()=>trySave(true, true, saveGoogle)}
@@ -396,7 +395,7 @@ const EditorPage = (props)=>{
 				</Navbar.File>
 				<Navbar.Menu>
 					<li className='menu-wrapper'>
-						{error? <ErrorNavItem error={error} clearError={clearError} /> : renderSaveButton()}
+						{!error && renderSaveButton()}
 					</li>
 				</Navbar.Menu>
 			</Navbar>
