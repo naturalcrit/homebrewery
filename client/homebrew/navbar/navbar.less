@@ -343,6 +343,19 @@
 	}
 }
 
+.newPage, .homePage .navItem.save {
+	background-color : @orange;
+	transition       : all 0.2s;
+	&:hover { background-color : @green; }
+	
+	&.neverSaved {
+		cursor           : auto;
+		background-color : #333333;
+		opacity          : 0;
+		translate        : -100%;
+	}
+}
+
 @keyframes glideDown {
 	0% {
 		opacity   : 0;transform : translate(-50% + 3px, 0px);}
@@ -366,18 +379,5 @@
 		margin  : -5px;
 
 		&.inactive { filter : grayscale(1); }
-	}
-}
-
-.newPage, .homePage .navItem.save {
-	background-color : @orange;
-	transition       : all 0.2s;
-	&:hover { background-color : @green; }
-	
-	&.neverSaved {
-		cursor           : auto;
-		background-color : #333333;
-		opacity          : 0;
-		translate        : -100%;
 	}
 }
