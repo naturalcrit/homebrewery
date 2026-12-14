@@ -6,8 +6,8 @@ const Nav = {
 			{children}
 		</div>;
 	},
-	item : ({ icon, kbd, href, newTab, onClick, children, className='', disabled, noDismiss, ...props })=>{
-		const classes =`navItem ${className}`;
+	item : ({ icon, kbd, href, newTab, onClick, color, children, className='', disabled, noDismiss, ...props })=>{
+		const classes =`navItem ${className} ${color}`;
 		if(disabled) {
 			return <button className={classes} disabled>{icon && <i className={icon}></i>}{children}</button>;
 		}

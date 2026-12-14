@@ -18,7 +18,7 @@ export default function({ disabled }){
 	const handlePrintStartPrep = ()=>{ setPrinting(true); };
 	const handlePrintPrepFinished = ()=>{ setPrinting(false);	};
 
-	return <Nav.item onClick={printCurrentBrew} icon='far fa-file-pdf' disabled={disabled}>
+	return <Nav.item onClick={printCurrentBrew} color='purple' icon='far fa-file-pdf' disabled={disabled}>
 		{printing ? 'loading' : <span style={{textTransform:'none'}}>Export As .pdf</span>}
 	</Nav.item>;
 };

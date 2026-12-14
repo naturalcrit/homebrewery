@@ -15,13 +15,13 @@ export default function(props){
 			rel='noopener noreferrer'>
 			report issue
 		</Nav.item>
-		<Nav.item icon='fas fa-question-circle'
+		<Nav.item color='green' icon='fas fa-question-circle'
 			href='/faq'
 			newTab={true}
 			rel='noopener noreferrer'>
 			FAQ
 		</Nav.item>
-		<Nav.item icon='fas fa-fw fa-file-import'
+		<Nav.item color='blue' icon='fas fa-fw fa-file-import'
 			href='/migrate'
 			newTab={true}
 			rel='noopener noreferrer'>

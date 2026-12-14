@@ -96,11 +96,11 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, error, c
 				<Nav.item icon='fab fa-discord' href='https://discord.com/invite/by3deKx' newTab={true} rel='noopener noreferrer'>Our Discord Server</Nav.item>
 				<Nav.item icon='fab fa-reddit' href='https://www.reddit.com/r/homebrewery' newTab={true} rel='noopener noreferrer'>Our Subreddit</Nav.item>
 				<Nav.item icon='fab fa-github' href='https://github.com/naturalcrit/homebrewery' newTab={true} rel='noopener noreferrer'>Our Github</Nav.item>
-				<Nav.item className='patreon' newTab={true} href='https://www.patreon.com/NaturalCrit' icon='fas fa-heart'>Our Patreon</Nav.item>
+				<Nav.item color='green' className='patreon' newTab={true} href='https://www.patreon.com/NaturalCrit' icon='fas fa-heart'>Our Patreon</Nav.item>
 			</Nav.section>
 			<HelpNavItem />
 			<Nav.section>
-				<Nav.item icon='far fa-file-alt' href='/changelog' newTab={false} rel='noopener noreferrer'>
+				<Nav.item color='purple' icon='far fa-file-alt' href='/changelog' newTab={false} rel='noopener noreferrer'>
 					Changelog
 				</Nav.item>
 			</Nav.section>
