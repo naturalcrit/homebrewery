@@ -1,11 +1,12 @@
 const normalizeError = (error = {}) => {
 	try {
+		
 		const response = error?.response;
 		const status = response?.status;
 		const body = response?.body || {};
 
 		const HBErrorCode = body.HBErrorCode;
-		const errorCode = error?.code;
+		const errorCode = error?.code; 
 
 		const loginUrl = `https://www.naturalcrit.com/login?redirect=${encodeURIComponent(window.location.href)}`;
 
