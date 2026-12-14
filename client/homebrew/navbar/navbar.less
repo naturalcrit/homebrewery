@@ -395,24 +395,32 @@
 	}
 }
 
-.newPage, .homePage .navItem.save {
+:where(.newPage, .homePage) .navItem.save {
+	position:relative;
 	background-color : @orange;
 	transition       : all 0.2s;
 	&:hover { background-color : @green; }
 	
-	&.neverSaved {
+	&.neverSaved, &:disabled {
 		cursor           : auto;
 		background-color : #333333;
 		opacity          : 0;
 		translate        : -100%;
 	}
-}
-
-@keyframes glideDown {
-	0% {
-		opacity   : 0;transform : translate(-50% + 3px, 0px);}
-	100% {
-		opacity   : 1;transform : translate(-50% + 3px, 10px);}
+	.errorContainer {
+		position:absolute;
+		bottom:0;
+		left:0;
+		top:unset;
+		right:unset;
+		translate:0 100%;
+		background:inherit;
+		padding:7px;
+		width:300px;
+		text-wrap: wrap;
+		font-weight:900;
+		font-size:11px;
+	}
 }
 .editPage {
 	.navItem.save {
