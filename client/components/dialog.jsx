@@ -2,7 +2,7 @@
 import React from 'react';
 const { useRef, useEffect } = React;
 
-function Dialog({ dismisskeys = [], closeText = 'Close', blocking = false, onClose ,...rest }) {
+function Dialog({ dismisskeys = [], closeText = 'Close', onClose=()=>{}, blocking = false,...rest }) {
 	const dialogRef = useRef(null);
 
 	useEffect(()=>{
@@ -16,7 +16,7 @@ function Dialog({ dismisskeys = [], closeText = 'Close', blocking = false, onClo
 			}
 		});
 		dialogRef.current?.close();
-		onClose?.();
+		onClose();
 	};
 
 	return (
