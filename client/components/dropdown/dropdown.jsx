@@ -66,7 +66,7 @@ const Dropdown = ({ groupName, className = null, icon, children, color = null, c
 	const trigger = (groupName = 'menu', icon)=>{
 		if(!customTrigger){
 			return <>
-				{icon && <i className={icon}></i>}<span className='menu-name'>{groupName}</span><i className={`caret fas fa-caret-${isSubMenu ? 'right' : 'down'}`}></i>
+				{icon && <i className={icon}/>}<span className='menu-name'>{groupName}</span><i className={`caret fas fa-caret-${isSubMenu ? 'right' : 'down'}`}/>
 			</>;
 		} else {
 			return customTrigger;
