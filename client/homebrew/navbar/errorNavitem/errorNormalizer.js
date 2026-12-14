@@ -1,6 +1,7 @@
+//This file is here to make sure the navitem can do its job without having to worry about different error structures
+
 const normalizeError = (error = {}) => {
 	try {
-		
 		const response = error?.response;
 		const status = response?.status;
 		const body = response?.body || {};
