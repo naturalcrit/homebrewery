@@ -1,7 +1,7 @@
 import './error-navitem.less';
 import React from 'react';
 import normalizeError from './errorNormalizer';
-import Dialog from '@components/Dialog';
+import Dialog from '@components/dialog.jsx';
 
 const ErrorNavItem = ({ error, options, clearError }) => {
 	if (!error) return null;
