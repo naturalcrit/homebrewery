@@ -65,20 +65,14 @@ const NewBrew = ()=>{
 
 
 	return (
-		<Nav.dropdown>
-			<Nav.item
-				className='new'
-				color='purple'
-				icon='fa-solid fa-plus-square'>
-					new
-			</Nav.item>
+		<Nav.section>
 			<Nav.item
 				className='new'
 				href='/new'
 				newTab={true}
 				color='purple'
 				icon='fa-solid fa-file'>
-					resume draft
+					Resume draft
 			</Nav.item>
 			<Nav.item
 				className='fromBlank'
@@ -86,7 +80,7 @@ const NewBrew = ()=>{
 				color='yellow'
 				icon='fa-solid fa-file-circle-plus'
 				onClick={()=>{ clearLocalStorage(); }}>
-					from blank
+					New from scratch
 			</Nav.item>
 			<Nav.item
 				className='fromFile'
@@ -94,9 +88,9 @@ const NewBrew = ()=>{
 				icon='fa-solid fa-upload'
 				onClick={()=>{ document.getElementById('uploadTxt').click(); }}>
 				<input id='uploadTxt' className='newFromLocal' type='file' onChange={handleFileChange} style={{ display: 'none' }} />
-					from file
+					<span style={{textTransform:"none"}}>Import .txt  File</span>
 			</Nav.item>
-		</Nav.dropdown>
+		</Nav.section>
 	);
 };
 

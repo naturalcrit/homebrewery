@@ -2,6 +2,7 @@ import React from 'react';
 import createReactClass from 'create-react-class';
 import request from 'superagent';
 import Nav from './nav.jsx';
+import { Dropdown } from '../../components/dropdown/dropdown.jsx';
 
 const Account = createReactClass({
 	displayName     : 'AccountNavItem',
@@ -61,14 +62,8 @@ const Account = createReactClass({
 	render : function(){
 		//  Logged in
 		if(global.account){
-			return <Nav.dropdown>
-				<Nav.item
-					className='account username'
-					color='orange'
-					icon='fas fa-user'
-				>
-					{global.account.username}
-				</Nav.item>
+			return <Dropdown groupName={global.account.username} customTrigger={<>{global.account.username}</>} icon={null} key={global.account.username}>
+				<Nav.section>
 				<Nav.item
 					href={`/user/${encodeURIComponent(global.account.username)}`}
 					color='yellow'
@@ -92,7 +87,8 @@ const Account = createReactClass({
 				>
 					logout
 				</Nav.item>
-			</Nav.dropdown>;
+			</Nav.section>
+			</Dropdown>
 		}
 
 		//  Logged out

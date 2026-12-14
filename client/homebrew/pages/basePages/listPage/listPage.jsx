@@ -5,6 +5,7 @@ import moment from 'moment';
 import _ from 'lodash';
 
 import BrewItem from './brewItem/brewItem.jsx';
+import Navbar from '../../../navbar/navbar.jsx';
 
 const USERPAGE_SORT_DIR = 'HB_listPage_sortDir';
 const USERPAGE_SORT_TYPE = 'HB_listPage_sortType';
@@ -24,7 +25,7 @@ const brewSorters = {
 	'views'   : (brew)=>brew.views
 };
 
-const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navItems = <></>, reportError = null, query })=>{
+const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], pageName, pageTitle, navItems = <></>, query })=>{
 	const [filterString, setFilterString] = useState(query?.filter || '');
 	const [filterTags, setFilterTags] = useState(query?.tag || []);
 	const [sortType, setSortType] = useState(query?.sort || null);
@@ -32,6 +33,8 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 	const [groupVisibility, setGroupVisibility] = useState({});
 	const [layoutMode, setLayoutMode] = useState(DEFAULT_LAYOUT_MODE);
 	const [themeMode, setThemeMode] = useState(DEFAULT_THEME_MODE);
+
+	const [error, setError] = useState(null);
 
 	useEffect(()=>{
 		if(typeof window === 'undefined') return;
@@ -78,7 +81,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 			<BrewItem
 				brew={brew}
 				key={idx}
-				reportError={reportError}
+				reportError={(e)=>setError(e)}
 				theme={themeMode}
 				updateListFilter={handleFilterTagChange}
 			/>
@@ -263,8 +266,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 
 	return (
 		<div className='sitePage listPage'>
-			{navItems}
-
+			<Navbar pageName={pageName} title={pageTitle} error={error} clearError={()=>setError(null)}>{navItems}</Navbar>
 			{renderNav()}
 
 			<div className={`content V3 ${`${themeMode}Mode`}`}>

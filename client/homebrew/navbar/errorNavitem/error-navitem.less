@@ -1,0 +1,57 @@
+@import '@sharedStyles/core.less';
+
+//could potentially be merged with the notificationpopup css
+
+.homebrew nav .errorContainer {
+	position: fixed;
+	top: 24px;
+	left: 320px;
+	z-index: 120001;
+	max-width: 300px;
+	margin-top: 5px;
+
+	.error {
+		display: inline-block;
+		position: relative;
+		width: 100%;
+		padding: 15px;
+		padding-left: 20px;
+		color: #ffe8e8;
+		background-color: @red;
+		border: unset;
+	}
+
+	h3 {
+		font-weight: 900;
+		font-size: 1.1em;
+		padding-left: 50px;
+		height: 30px;
+		align-content: center;
+	}
+
+	a {
+		color: @teal;
+	}
+
+	i.triangle {
+		font-size: 35px;
+		position: absolute;
+		top: 10px;
+		left: 20px;
+	}
+
+	button.dismiss {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		cursor: pointer;
+		background-color: transparent;
+		opacity: 0.8;
+		font-size: 20px;
+		width: fit-content;
+		height: fit-content;
+		&:hover {
+			opacity: 1;
+		}
+	}
+}
