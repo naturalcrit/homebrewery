@@ -269,7 +269,7 @@ const EditorPage = (props)=>{
 			return <Nav.item className='save saved' icon='fas fa-save'>auto-saved</Nav.item>;
 
 		if(sandbox)
-			return <Nav.item className='save' icon='fas fa-save' disabled={true}>no changes</Nav.item>;
+			return <Nav.item className='save saved' icon='fas fa-save'>no changes</Nav.item>;
 
 		return <Nav.item className='save saved' icon='fas fa-save'>saved</Nav.item>;
 	};

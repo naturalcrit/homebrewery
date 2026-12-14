@@ -10,23 +10,24 @@
 	color: #ccc;
 	height: @navbarHeight;
 	font-size: 15px;
-	user-select:none;
+	user-select: none;
 	accent-color: white;
 
 	svg {
-		width:21px;
-		fill:white;
-		height:21px;
+		width: 21px;
+		fill: white;
+		height: 21px;
 		g {
-			fill:white;
+			fill: white;
 		}
 	}
 
-	.navItem, .menu-wrapper > .menu-item {
+	.navItem,
+	.menu-wrapper > .menu-item {
 		display: flex;
 		align-items: center;
 		justify-content: start;
-		gap:5px;
+		gap: 5px;
 		height: 100%;
 		padding: 5px 7px;
 		cursor: pointer;
@@ -48,7 +49,7 @@
 			letter-spacing: 1px;
 			cursor: default;
 			place-content: center;
-			font-size:16px;
+			font-size: 16px;
 
 			@media screen and (max-width: 800px) {
 				display: none;
@@ -159,8 +160,11 @@
 			}
 		}
 		&.save {
-			padding-left:10px;
-			
+			position:relative;
+			padding-left: 10px;
+			background-color: @orange;
+			min-width:122px;
+
 			&.neverSaved {
 				background-color: @orange;
 				color: #fff;
@@ -170,17 +174,32 @@
 					background-color: @green;
 				}
 			}
-			&.saved {
+			&.saved, &:disabled {
 				color: #666;
+				background-color:unset;
 				cursor: initial;
+			}
+
+			.errorContainer {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				top: unset;
+				right: unset;
+				translate: 0 100%;
+				background: inherit;
+				padding: 7px;
+				width: 300px;
+				text-wrap: wrap;
+				font-weight: 900;
+				font-size: 11px;
 			}
 		}
 	}
 	#accountNavItem {
-		margin-right:10px;
-		width:fit-content;
+		margin-right: 10px;
+		width: fit-content;
 
-	
 		> li > button {
 			text-align: center;
 			justify-content: center;
@@ -205,28 +224,28 @@
 		}
 
 		i {
-			width:15px;
-			display:grid;
+			width: 15px;
+			display: grid;
 			place-content: center;
 
 			&.caret {
-				left:unset;
-				right:5px;
+				left: unset;
+				right: 5px;
 				margin-left: auto;
 			}
 			&.fa-times {
-				position:relative;
-				left:unset;
+				position: relative;
+				left: unset;
 			}
 		}
 
 		&.header {
 			cursor: default;
 			place-content: center;
-			font-size:16px;
-			line-height:.8em;
-			height:1.2em !important;
-			font-weight:900;
+			font-size: 16px;
+			line-height: 0.8em;
+			height: 1.2em !important;
+			font-weight: 900;
 		}
 
 		&.recent ul {
@@ -236,10 +255,10 @@
 				gap: 5px;
 				height: 2.7em;
 				isolation: isolate;
-				padding-left:5px;
-				
+				padding-left: 5px;
+
 				&:where(:nth-child(odd)) {
-					background:#373737;
+					background: #373737;
 				}
 
 				&.header {
@@ -254,8 +273,8 @@
 					}
 				}
 				.clear {
-					display:grid;
-					place-items:center;
+					display: grid;
+					place-items: center;
 					width: 50px;
 					padding: 0;
 					cursor: pointer;
@@ -299,11 +318,11 @@
 		display: flex;
 		align-items: center;
 		height: 100%;
-		
+
 		> .menu-wrapper {
 			height: 100%;
-			
-			>.navItem {
+
+			> .navItem {
 				white-space: nowrap;
 			}
 
@@ -322,9 +341,10 @@
 			.menu-wrapper {
 				min-height: 2.2em;
 			}
-			.navItem, .menu-wrapper > .menu-item {
+			.navItem,
+			.menu-wrapper > .menu-item {
 				min-height: 2.2em;
-				display:flex;
+				display: flex;
 				justify-content: flex-start;
 				align-items: center;
 
@@ -333,16 +353,16 @@
 				}
 
 				&.header {
-					padding-left:5px;
+					padding-left: 5px;
 					text-align: center;
-					background:#00ff0037;
+					background: #00ff0037;
 				}
 			}
 
 			.navSection:has(+ .header) {
-				padding-bottom:5px;
+				padding-bottom: 5px;
 			}
-			
+
 			.navSection:not(:last-child, :has(+ .header)) {
 				border-bottom: 1px solid;
 				padding-bottom: 5px;
@@ -350,7 +370,7 @@
 			}
 
 			button.menu-item {
-				padding:0;
+				padding: 0;
 			}
 			li {
 				margin-block: 2px;
@@ -391,53 +411,6 @@
 		background: #222;
 		padding: 2px 5px;
 		border-radius: 5px;
-		margin-left:auto;
-	}
-}
-
-:where(.newPage, .homePage) .navItem.save {
-	position:relative;
-	background-color : @orange;
-	transition       : all 0.2s;
-	&:hover { background-color : @green; }
-	
-	&.neverSaved, &:disabled {
-		cursor           : auto;
-		background-color : #333333;
-		opacity          : 0;
-		translate        : -100%;
-	}
-	.errorContainer {
-		position:absolute;
-		bottom:0;
-		left:0;
-		top:unset;
-		right:unset;
-		translate:0 100%;
-		background:inherit;
-		padding:7px;
-		width:300px;
-		text-wrap: wrap;
-		font-weight:900;
-		font-size:11px;
-	}
-}
-.editPage {
-	.navItem.save {
-		position   : relative;
-		width      : 106px;
-		text-align : center;
-		&.saved {
-			color  : #666666;
-			cursor : initial;
-		}
-	}
-	.googleDriveStorage { position : relative; }
-	.googleDriveStorage img {
-		height  : 18px;
-		padding : 0px;
-		margin  : -5px;
-
-		&.inactive { filter : grayscale(1); }
+		margin-left: auto;
 	}
 }
