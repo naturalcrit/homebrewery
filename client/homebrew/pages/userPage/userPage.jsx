@@ -29,7 +29,7 @@ const UserPage = (props)=>{
 	];
 
 	return (
-		<ListPage pageName={'userPage'} brewCollection={brewCollection} query={props.query} />
+		<ListPage pageName={'userPage'} pageTitle={`${usernameWithS} brews`} brewCollection={brewCollection} query={props.query} />
 	);
 };
 

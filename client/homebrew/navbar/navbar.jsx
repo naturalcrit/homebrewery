@@ -123,7 +123,7 @@ const Navbar = ({ children, brew, pageName, editor, title, currentPage, error, c
 				{navSlots.menu}
 			</ul>
 			<ErrorNavItem error={error} clearError={clearError}></ErrorNavItem>
-			{pageName !== 'sharePage' && <Nav.header className='brewTitle navItem'>{title}</Nav.header>}
+			{pageName !== 'sharePage' && <Nav.item className='brewTitle navItem'>{title}</Nav.item>}
 			<MetadataNavItem brew={brew} pageName={pageName}></MetadataNavItem>
 			<ul id='accountNavItem'>
 				<AccountNavItem />

@@ -74,7 +74,7 @@ const AccountPage = (props)=>{
 
 	// return the account page inside the base layout wrapper (with navbar etc).
 	return (
-		<UIPage brew={brew} pageName={'accountPage'}>
+		<UIPage brew={brew} pageName={'accountPage'} pageTitle={'Your Account'}>
 			{renderAccountPage()}
 		</UIPage>);
 };

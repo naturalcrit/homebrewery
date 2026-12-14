@@ -25,7 +25,7 @@ const brewSorters = {
 	'views'   : (brew)=>brew.views
 };
 
-const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navItems = <></>, query })=>{
+const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], pageName, pageTitle, navItems = <></>, query })=>{
 	const [filterString, setFilterString] = useState(query?.filter || '');
 	const [filterTags, setFilterTags] = useState(query?.tag || []);
 	const [sortType, setSortType] = useState(query?.sort || null);
@@ -266,7 +266,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 
 	return (
 		<div className='sitePage listPage'>
-			<Navbar pageName={pageName} error={error} clearError={setError(null)}>{navItems}</Navbar>
+			<Navbar pageName={pageName} title={pageTitle} error={error} clearError={()=>setError(null)}>{navItems}</Navbar>
 			{renderNav()}
 
 			<div className={`content V3 ${`${themeMode}Mode`}`}>
