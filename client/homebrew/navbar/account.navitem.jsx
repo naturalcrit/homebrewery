@@ -66,12 +66,14 @@ const Account = createReactClass({
 				<Nav.section>
 				<Nav.item
 					href={`/user/${encodeURIComponent(global.account.username)}`}
+					color='yellow'
 					icon='fas fa-beer'
 				>
 					brews
 				</Nav.item>
 				<Nav.item
 					className='account'
+					color='orange'
 					icon='fas fa-user'
 					href='/account'
 				>
@@ -79,6 +81,7 @@ const Account = createReactClass({
 				</Nav.item>
 				<Nav.item
 					className='logout'
+					color='red'
 					icon='fas fa-power-off'
 					onClick={this.handleLogout}
 				>
@@ -91,14 +94,14 @@ const Account = createReactClass({
 		//  Logged out
 		//  LOCAL ONLY
 		if(global.config?.local) {
-			return <Nav.item icon='fas fa-sign-in-alt' onClick={this.localLogin}>
+			return <Nav.item color='teal' icon='fas fa-sign-in-alt' onClick={this.localLogin}>
 				login
 			</Nav.item>;
 		};
 
 		// Logged out
 		// Production site
-		return <Nav.item href={`https://www.naturalcrit.com/login?redirect=${this.state.url}`} icon='fas fa-sign-in-alt'>
+		return <Nav.item href={`https://www.naturalcrit.com/login?redirect=${this.state.url}`} color='teal' icon='fas fa-sign-in-alt'>
 			login
 		</Nav.item>;
 	}
