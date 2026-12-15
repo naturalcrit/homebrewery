@@ -108,8 +108,8 @@ const VaultPage = (props)=>{
 
 		const response = await request.get(`/api/vault?${params}`)
         .catch((error)=>{
-        	console.error('error at loadPage: ', error.response?.body.message);
-        	setError(error.response?.body);
+        	console.error('error at loadPage: ', error.response?.body?.message || error.response?.status || 'unknown error');
+        	setError(error.response?.body?.message || error.response?.status || 'unknown error');
         	updateStateWithBrews([], 1);
         });
 
@@ -200,7 +200,7 @@ const VaultPage = (props)=>{
 		const isAuthorValid     = authorRef.current.validity.valid && authorRef.current.value;
 		const isCheckboxChecked = legacyRef.current.checked || v3Ref.current.checked;
 		const isTagsValid = tagsListAnd.length >= 1 || tagsListOr.length >= 1;
-		//if a search is done with only negative tags, the planner crashes
+		//if a search is done with only negative tags, the find command crashes
 
 		const isFormValid = (isTitleValid || isAuthorValid || isTagsValid) && isCheckboxChecked;
 
@@ -360,8 +360,14 @@ const VaultPage = (props)=>{
 							here
 						</a>
 					</li>
+					<li>
+						As with title search, when searching by tag, you cannot only search by excluded tags
+					</li>
+					<li>
+						If the search reaches an error, try it again a few times, flukes happen
+					</li>
 				</ul>
-				<small>New features will be coming, such as filters and search by tags.</small>
+				<small>Feel free to suggest new features!</small>
 			</legend>
 		</div>
 	);
@@ -531,8 +537,7 @@ const VaultPage = (props)=>{
 		}
 
 		if(error) {
-			const errorText = error.message || ErrorIndex()[error.HBErrorCode?.toString()] || 'Unknown error';
-
+			const errorText = error.message || JSON.stringify(error) || 'Unknown error';
 			return (
 				<div className='foundBrews noBrews'>
 					<h3>Error: {errorText}</h3>

@@ -44,12 +44,6 @@ const sortConditions = (sort, dir)=>{
 	return { [sort]: dir === 'asc' ? 1 : -1 };
 };
 
-const selectIndex = (req)=>{
-	const hasTags = !!(req.query.tagsAnd || req.query.tagsOr || req.query.tagsNot);
-
-	return hasTags && req.query.title.length === 0 ? 'published_1_tags_1' : null;
-};
-
 const buildVaultQuery = (req)=>{
 	const title = req.query.title || '';
 	const author = req.query.author || '';
@@ -68,6 +62,11 @@ const buildVaultQuery = (req)=>{
 	].filter((condition)=>Object.keys(condition).length > 0);
 
 	return { $and: conditions };
+};
+
+const selectIndex = (req)=>{
+	const hasTags = !!(req.query.tagsAnd || req.query.tagsOr || req.query.tagsNot);
+	return (hasTags && !req.query.title) ? 'published_1_tags_1' : null;
 };
 
 const findBrews = async (req, res)=>{
