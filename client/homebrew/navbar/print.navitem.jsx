@@ -40,10 +40,10 @@ export default ({ currentBrew })=>{	const [printing, setPrinting] = useState(fal
 		<Nav.item onClick={printCurrentBrew} color='purple' icon='far fa-file-pdf'>
 			{printing ? 'loading' : 'get PDF'}
 		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/hb/${processShareId(currentBrew)}`}>
+		<Nav.item color='blue' icon='fas fa-download' href={`/download/hb/${processShareId(currentBrew)}`} title='Native Homebrewery file format'>
 			Markdown (Homebrewery)
 		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/yaml/${processShareId(currentBrew)}`}>
+		<Nav.item color='blue' icon='fas fa-download' href={`/download/yaml/${processShareId(currentBrew)}`} title='Simplified Markdown file for importing into other tools, such as Obsidian.'>
 			Markdown (YAML)
 		</Nav.item>
 	</Nav.dropdown>;
