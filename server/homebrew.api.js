@@ -113,72 +113,78 @@ const api = {
 
 		return userThemes;
 	},
+	loadBrew : async (id, googleId, account, getAuth, accessType, stubOnly = false, split = true)=>{
+		const accessMap = {
+			edit  : { editId: id },
+			share : { shareId: id },
+			admin : { $or: [{ editId: id }, { shareId: id }] }
+		};
+
+		// Try to find the document in the Homebrewery database -- if it doesn't exist, that's fine.
+		let stub = await HomebrewModel.get(accessMap[accessType])
+			.catch((err)=>{
+				if(googleId)
+					console.warn(`Unable to find document stub for ${accessType}Id ${id}`);
+				else
+					console.warn(err);
+			});
+		stub = stub?.toObject();
+		googleId ??= stub?.googleId;
+
+		const isOwner   = (accessType == 'edit' && (!stub || stub?.authors?.length === 0)) || stub?.authors?.[0] === account?.username;
+		const isAuthor  = stub?.authors?.includes(account?.username);
+		const isInvited = stub?.invitedAuthors?.includes(account?.username);
+
+		if(accessType === 'edit' && !(isOwner || isAuthor || isInvited)) {
+			const accessError = { name: 'Access Error', status: 401, authors: stub?.authors, brewTitle: stub?.title, shareId: stub?.shareId };
+			if(account)
+				throw { ...accessError, message: 'User is not an Author', HBErrorCode: '03' };
+			else
+				throw { ...accessError, message: 'User is not logged in', HBErrorCode: '04' };
+		}
+
+		if(stub?.lock && accessType === 'share') {
+			throw { HBErrorCode: '51', code: stub.lock.code, message: stub.lock.shareMessage, brewId: stub.shareId, brewTitle: stub.title, brewAuthors: stub.authors };
+		}
+
+		// If there's a google id, get it if requesting the full brew or if no stub found yet
+		if(googleId && (!stubOnly || !stub)) {
+			const auth = isOwner ? getAuth() : undefined;
+			const googleBrew = await GoogleActions.getGoogleBrew(auth, googleId, id, accessType)
+				.catch((googleError)=>{
+					if(googleError.code === 404 || googleError.status === 404)
+						throw { ...googleError, HBErrorCode: '02', authors: stub?.authors, account: account?.username };
+					else
+						throw { ...googleError, HBErrorCode: '01' };
+				});
+
+			// Combine the Homebrewery stub with the google brew, or if the stub doesn't exist just use the google brew
+			stub = stub ? _.assign({ ...api.excludeStubProps(stub), stubbed: true }, api.excludeGoogleProps(googleBrew)) : googleBrew;
+		}
+
+		// If after all of that we still don't have a brew, throw an exception
+		if(!stub)
+			throw { name: 'BrewLoad Error', message: 'Brew not found', status: 404, HBErrorCode: '05', accessType: accessType, brewId: id };
+
+		// Clean up brew: fill in missing fields with defaults / fix old invalid values
+		stub.tags     = stub.tags     || undefined; // Clear empty strings
+		stub.renderer = stub.renderer || undefined; // Clear empty strings
+		stub = _.defaults(stub, DEFAULT_BREW_LOAD); // Fill in blank fields
+
+		const brew = migrateSystemsToTags(stub);
+		split && splitTextStyleAndMetadata(brew);
+		return brew;
+	},
 	getBrew : (accessType, stubOnly = false, split = true)=>{
 		// Create middleware with the accessType passed in as part of the scope
 		return async (req, res, next)=>{
 			// Get relevant IDs for the brew
 			let { id, googleId } = api.getId(req);
 
-			const accessMap = {
-				edit  : { editId: id },
-				share : { shareId: id },
-				admin : { $or: [{ editId: id }, { shareId: id }] }
-			};
+			const getAuth = ()=>req.account?.googleId ? GoogleActions.authCheck(req.account, res) : undefined;
 
-			// Try to find the document in the Homebrewery database -- if it doesn't exist, that's fine.
-			let stub = await HomebrewModel.get(accessMap[accessType])
-				.catch((err)=>{
-					if(googleId)
-						console.warn(`Unable to find document stub for ${accessType}Id ${id}`);
-					else
-						console.warn(err);
-				});
-			stub = stub?.toObject();
-			googleId ??= stub?.googleId;
+			req.brew = await api.loadBrew(id, googleId, req.account, getAuth, accessType, stubOnly, split);
 
-			const isOwner   = (accessType == 'edit' && (!stub || stub?.authors?.length === 0)) || stub?.authors?.[0] === req.account?.username;
-			const isAuthor  = stub?.authors?.includes(req.account?.username);
-			const isInvited = stub?.invitedAuthors?.includes(req.account?.username);
-
-			if(accessType === 'edit' && !(isOwner || isAuthor || isInvited)) {
-				const accessError = { name: 'Access Error', status: 401, authors: stub?.authors, brewTitle: stub?.title, shareId: stub?.shareId };
-				if(req.account)
-					throw { ...accessError, message: 'User is not an Author', HBErrorCode: '03' };
-				else
-					throw { ...accessError, message: 'User is not logged in', HBErrorCode: '04' };
-			}
-
-			if(stub?.lock && accessType === 'share') {
-				throw { HBErrorCode: '51', code: stub.lock.code, message: stub.lock.shareMessage, brewId: stub.shareId, brewTitle: stub.title, brewAuthors: stub.authors };
-			}
-
-			// If there's a google id, get it if requesting the full brew or if no stub found yet
-			if(googleId && (!stubOnly || !stub)) {
-				const oAuth2Client = isOwner ? GoogleActions.authCheck(req.account, res) : undefined;
-
-				const googleBrew = await GoogleActions.getGoogleBrew(oAuth2Client, googleId, id, accessType)
-					.catch((googleError)=>{
-						if(googleError.code === 404 || googleError.status === 404)
-							throw { ...googleError, HBErrorCode: '02', authors: stub?.authors, account: req.account?.username };
-						else
-							throw { ...googleError, HBErrorCode: '01' };
-					});
-
-				// Combine the Homebrewery stub with the google brew, or if the stub doesn't exist just use the google brew
-				stub = stub ? _.assign({ ...api.excludeStubProps(stub), stubbed: true }, api.excludeGoogleProps(googleBrew)) : googleBrew;
-			}
-
-			// If after all of that we still don't have a brew, throw an exception
-			if(!stub)
-				throw { name: 'BrewLoad Error', message: 'Brew not found', status: 404, HBErrorCode: '05', accessType: accessType, brewId: id };
-
-			// Clean up brew: fill in missing fields with defaults / fix old invalid values
-			stub.tags     = stub.tags     || undefined; // Clear empty strings
-			stub.renderer = stub.renderer || undefined; // Clear empty strings
-			stub = _.defaults(stub, DEFAULT_BREW_LOAD); // Fill in blank fields
-
-			req.brew = migrateSystemsToTags(stub);
-			split && splitTextStyleAndMetadata(req.brew);
 			next();
 		};
 	},
@@ -434,13 +440,8 @@ const api = {
 		if(!saved) return;
 
 		if(originalGoogleId && removeFromGoogle) {
-			const deleted = await api.deleteGoogleBrew(req.account, originalGoogleId, brew.editId, res)
-				.catch((err)=>{
-					console.error(err);
-					res.status(err?.status || err?.response?.status || 500).send(err.message || err);
-				});
-
-			if(!deleted) return;
+			const auth = GoogleActions.authCheck(req.account, res);
+			await api.deleteGoogleBrew(originalGoogleId, brew.editId, auth);
 		}
 
 		saved.textBin = undefined; // Remove textBin from the saved object to save bandwidth
@@ -449,29 +450,22 @@ const api = {
 
 		res.status(200).send(saved);
 	},
-	deleteGoogleBrew : async (account, id, editId, res)=>{
-		const auth = await GoogleActions.authCheck(account, res);
-		await GoogleActions.deleteGoogleBrew(auth, id, editId);
-		return true;
-	},
-	deleteBrew : async (req, res, next)=>{
+	removeBrew : async (id, googleId, account, getAuth, ignoreGoogleErrors = false)=>{
+		let brew;
+
 		// Delete an orphaned stub if its Google brew doesn't exist
 		try {
-			await api.getBrew('edit')(req, res, ()=>{});
+			brew = await api.loadBrew(id, googleId, account, getAuth, 'edit', false, false);
 		} catch (err) {
 			// Only if the error code is HBErrorCode '02', that is, Google returned "404 - Not Found"
 			if(err.HBErrorCode == '02') {
-				const { id, googleId } = api.getId(req);
 				console.warn(`No google brew found for id ${googleId}, the stub with id ${id} will be deleted.`);
 				await HomebrewModel.deleteOne({ editId: id });
-				return next();
+				return;
 			}
-			throw (err);
+			throw err;
 		}
 
-		let brew = req.brew;
-		const { googleId, editId } = brew;
-		const account = req.account;
 		const isOwner = account && (brew.authors.length === 0 || brew.authors[0] === account.username);
 		// If the user is the owner and the file is saved to google, mark the google brew for deletion
 		const shouldDeleteGoogleBrew = googleId && isOwner;
@@ -502,16 +496,47 @@ const api = {
 					});
 			}
 		}
-		if(shouldDeleteGoogleBrew) {
-			const deleted = await api.deleteGoogleBrew(account, googleId, editId, res)
-				.catch((err)=>{
-					console.error(err);
-					res.status(500).send(err);
-				});
-			if(!deleted) return;
-		}
+		if(shouldDeleteGoogleBrew)
+			await api.deleteGoogleBrew(googleId, brew.editId, getAuth())
+			.catch((err)=>{
+				if(!ignoreGoogleErrors) throw err;
+				console.warn(`Failed to delete Google brew with id ${googleId} for shareId ${brew.shareId}:`, err);
+			});
+	},
+	deleteGoogleBrew : async (id, editId, auth)=>{
+		await GoogleActions.deleteGoogleBrew(auth, id, editId);
+		return true;
+	},
+	deleteBrew : async (req, res, next)=>{
+		const { id, googleId } = api.getId(req);
+		const getAuth = ()=>req.account?.googleId ? GoogleActions.authCheck(req.account, res) : undefined;
 
+		await api.removeBrew(id, googleId, req.account, getAuth);
 		res.status(204).send();
+	},
+	deleteUserBrews : async (username, account)=>{
+		const brews = await HomebrewModel.getByUser(
+			username,
+			true,
+			['googleId', 'editId', 'shareId']
+		);
+
+		const getAuth = ()=>account?.googleId ? GoogleActions.authCheck(account, undefined, false) : undefined;
+
+		for (const brew of brews) {
+			try{
+				await api.removeBrew(brew.editId, brew.googleId, account, getAuth, true);
+			} catch (err) {
+				console.error(`Failed to delete brew with shareId ${brew.shareId}:`, err);
+
+				return {
+					success  : false,
+					brewId   : brew.shareId,
+					googleId : brew.googleId || null
+				};
+			}
+		}
+		return {success : true};
 	}
 };
 

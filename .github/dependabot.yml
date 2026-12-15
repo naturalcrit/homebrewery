@@ -9,6 +9,9 @@ updates:
     eslint-bundle:
       patterns: ["*eslint*"]
       update-types: ["patch", "minor", "major"]
+    stylelint-bundle:
+      patterns: ["*stylelint*"]
+      update-types: ["patch", "minor", "major"]
     dev-dependencies:
       dependency-type: "development"
       patterns: ["*"]

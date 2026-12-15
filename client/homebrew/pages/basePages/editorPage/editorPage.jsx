@@ -46,6 +46,7 @@ const EditorPage = (props)=>{
 		save,
 		onSaveSuccess,
 		pageName,
+		pageTitle,
 		showEditorButtons,
 		userThemes = {}
 	} = props;
