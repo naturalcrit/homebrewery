@@ -23,6 +23,16 @@ export default ({ currentBrew })=>{	const [printing, setPrinting] = useState(fal
 
 	const handlePrintPrepFinished = ()=>{ setPrinting(false);	};
 
+	// The following entries are stubbed but are not active due to questions about need.
+
+	// <Nav.item color='blue' icon='fas fa-download' href={`/download/json/${processShareId(currentBrew)}`}>
+	// 	Markdown (JSON)
+	// </Nav.item>
+	// <Nav.item color='blue' icon='fas fa-download' href={`/download/toml/${processShareId(currentBrew)}`}>
+	// 	Markdown (TOML)
+	// </Nav.item>
+
+
 	if(currentBrew?.shareId) return <Nav.dropdown>
 		<Nav.item color='purple' icon='fas fa-code'>
 			export
@@ -30,17 +40,11 @@ export default ({ currentBrew })=>{	const [printing, setPrinting] = useState(fal
 		<Nav.item onClick={printCurrentBrew} color='purple' icon='far fa-file-pdf'>
 			{printing ? 'loading' : 'get PDF'}
 		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/yaml/${processShareId(currentBrew)}`}>
-			Markdown
-		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/toml/${processShareId(currentBrew)}`}>
-			Markdown (TOML)
-		</Nav.item>
-		<Nav.item color='blue' icon='fas fa-download' href={`/download/json/${processShareId(currentBrew)}`}>
-			Markdown (JSON)
-		</Nav.item>
 		<Nav.item color='blue' icon='fas fa-download' href={`/download/hb/${processShareId(currentBrew)}`}>
 			Markdown (Homebrewery)
+		</Nav.item>
+		<Nav.item color='blue' icon='fas fa-download' href={`/download/yaml/${processShareId(currentBrew)}`}>
+			Markdown (YAML)
 		</Nav.item>
 	</Nav.dropdown>;
 	else return <Nav.item onClick={printCurrentBrew} color='purple' icon='far fa-file-pdf'>
