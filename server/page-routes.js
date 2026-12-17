@@ -158,6 +158,13 @@ export default function pageRoutes({
 		res.status(200).send(brew.text);
 	});
 
+	//Print Page
+	app.get('/print/:id', asyncHandler(getBrew('share')), (req, res, next)=>{
+		sanitizeBrew(req.brew, 'share');
+		splitTextStyleAndMetadata(req.brew);
+		next();
+	});
+
 	//User Page
 	app.get('/user/:username', dbCheck, async (req, res, next)=>{
 		const ownAccount = req.account && (req.account.username == req.params.username);
