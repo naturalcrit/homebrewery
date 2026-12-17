@@ -161,7 +161,7 @@ export default async function createApp(vite) {
 
 		const fields = ['title', 'pageCount', 'description', 'authors', 'lang',
 	  'published', 'views', 'shareId', 'createdAt', 'updatedAt',
-	  'lastViewed', 'thumbnail', 'tags'
+	  'lastViewed', 'thumbnail', 'tags', 'theme'
 		];
 
 		const metadata = fields.reduce((acc, field)=>{
