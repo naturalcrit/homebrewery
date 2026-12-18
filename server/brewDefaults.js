@@ -1,6 +1,6 @@
 import _ from 'lodash';
 
-const defaultRenderer = global.enablev4 ? 'V3' : 'V4';
+const defaultRenderer = global.enablev4 ? 'V4' : 'V3';
 // Default properties for newly-created brews
 const DEFAULT_BREW = {
 	title        : '',
