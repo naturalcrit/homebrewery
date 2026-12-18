@@ -1,5 +1,6 @@
 import _ from 'lodash';
 
+const defaultRenderer = global.enablev4 ? 'V3' : 'V4';
 // Default properties for newly-created brews
 const DEFAULT_BREW = {
 	title        : '',
@@ -10,7 +11,7 @@ const DEFAULT_BREW = {
 	shareId      : undefined,
 	createdAt    : undefined,
 	updatedAt    : undefined,
-	renderer     : 'V3',
+	renderer     : defaultRenderer,
 	theme        : '5ePHB',
 	authors      : [],
 	tags         : [],
