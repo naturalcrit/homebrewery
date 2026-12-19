@@ -273,7 +273,7 @@ const SnippetGroup = (props)=>{
 				return (
 					<li key={snippet.name} role='none'>
 						<button className='menu-item'  onClick={(e)=>handleSnippetClick(e, snippet)} role='menuitem' aria-label={snippet.name} disabled={snippet.disabled}>
-							<i className={snippet.icon} />
+							{snippet.icon && <i className={snippet.icon} />}
 							<span className={`name${snippet.disabled ? ' disabled' : ''}`} title={snippet.name}>{snippet.name}</span>
 							{snippet.experimental && <span className='status'>beta</span>}
 							{snippet.disabled     && <span className='status' title='temporarily disabled due to large slowdown; under re-design'>disabled</span>}
