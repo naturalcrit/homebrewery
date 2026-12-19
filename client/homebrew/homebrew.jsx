@@ -44,7 +44,7 @@ const Homebrew = (props)=>{
 	global.account       = account;
 	global.version       = version;
 	global.config        = config;
-	global.enablev4      = true;
+	global.enablev4      = enablev4;
 
 	const backgroundObject = ()=>{
 		if(config?.deployment || config?.developmentStyle) {
