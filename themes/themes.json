@@ -45,6 +45,13 @@
     }
   },
   "V4": {
+    "5ePHB": {
+      "name": "5e PHB",
+      "renderer": "V4",
+      "baseTheme": "Blank",
+      "baseSnippets": false,
+      "path": "5ePHB"
+    },
     "Blank": {
       "name": "Blank",
       "renderer": "V4",

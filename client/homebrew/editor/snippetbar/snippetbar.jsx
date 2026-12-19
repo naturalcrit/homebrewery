@@ -16,6 +16,8 @@ import V3_5eDMG    from '@themes/V3/5eDMG/snippets.js';
 import V3_Journal  from '@themes/V3/Journal/snippets.js';
 import V3_Blank    from '@themes/V3/Blank/snippets.js';
 import V4_Blank    from '@themes/V4/Blank/snippets.js';
+import V4_5ePHB    from '@themes/V4/5ePHB/snippets.js';
+
 
 const ThemeSnippets = {
 	Legacy_5ePHB : Legacy5ePHB,
@@ -24,6 +26,7 @@ const ThemeSnippets = {
 	V3_Journal   : V3_Journal,
 	V3_Blank     : V3_Blank,
 	V4_Blank     : V4_Blank,
+	V4_5ePHB     : V4_5ePHB,
 };
 /*eslint-enable camelcase */
 
