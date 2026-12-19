@@ -43,5 +43,14 @@
       "baseSnippets": false,
       "path": "UnearthedArcana"
     }
+  },
+  "V4": {
+    "Blank": {
+      "name": "Blank",
+      "renderer": "V4",
+      "baseTheme": false,
+      "baseSnippets": false,
+      "path": "Blank"
+    }
   }
 }
