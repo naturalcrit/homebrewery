@@ -154,6 +154,11 @@
 		min-width       : max-content;
 		padding         : 5px;
 		cursor          : pointer;
+
+		&:not(:has(i + span)) {
+			padding-left:30px;
+		}
+
 		&:is(.menu-list .menu-item) [class*='name'] {
 			padding-inline : 8px;   // additional space between icon and name (helpful in Fonts menu especially).
 		}
@@ -236,4 +241,9 @@
 	--menuColor      : #666666;
 	--textColor      : #EEEEEE;
 	--hoverMenuColor : #444444;
+}
+
+//allows sub-menus with no icons to show no extra padding to the left
+.menu-wrapper .menu-list:not(:has(>li>button>i+span))>li> button {
+	padding-left:0px;
 }

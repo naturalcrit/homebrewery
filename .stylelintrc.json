@@ -5,8 +5,8 @@
 	"plugins": [
 		"@stylistic/stylelint-plugin",
 		"./stylelint_plugins/declaration-colon-align.js",
-		"./stylelint_plugins/declaration-colon-min-space-before",
-		"./stylelint_plugins/declaration-block-multi-line-min-declarations"
+		"./stylelint_plugins/declaration-colon-min-space-before.js",
+		"./stylelint_plugins/declaration-block-multi-line-min-declarations.js"
 	],
 	"customSyntax": "postcss-less",
 	"rules": {

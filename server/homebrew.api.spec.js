@@ -1044,25 +1044,25 @@ describe('Tests for api', ()=>{
 	});
 
 	describe('deleteGoogleBrew', ()=>{
-		it('should check auth and delete brew', async ()=>{
-			const result = await api.deleteGoogleBrew({ username: 'test user' }, 'id', 'editId', res);
+		it('should delete brew using provided auth', async ()=>{
+			const result = await api.deleteGoogleBrew('id', 'editId', 'auth');
 
 			expect(result).toBe(true);
-			expect(google.authCheck).toHaveBeenCalledWith({ username: 'test user' }, expect.objectContaining({}));
-			expect(google.deleteGoogleBrew).toHaveBeenCalledWith('client', 'id', 'editId');
+			expect(google.deleteGoogleBrew).toHaveBeenCalledWith('auth', 'id', 'editId');
 		});
 	});
 	describe('deleteBrew', ()=>{
 		it('should handle case where fetching the brew returns an error', async ()=>{
-			api.getBrew = jest.fn(()=>async ()=>{ throw { message: 'err', HBErrorCode: '02' }; });
+			api.loadBrew = jest.fn(async()=>{ throw { message: 'err', HBErrorCode: '02' }; });
 			api.getId = jest.fn(()=>({ id: '1', googleId: '2' }));
 			model.deleteOne = jest.fn(async ()=>{});
-			const next = jest.fn(()=>{});
 
-			await api.deleteBrew(null, null, next);
+			const req = {};
+			await api.deleteBrew(req, res);
 
-			expect(next).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalledWith({ editId: '1' });
+			expect(res.status).toHaveBeenCalledWith(204);
 		});
 
 		it('should delete if no authors', async ()=>{
@@ -1070,16 +1070,15 @@ describe('Tests for api', ()=>{
 				...hbBrew,
 				authors : []
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			const req = {};
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 		});
@@ -1089,9 +1088,8 @@ describe('Tests for api', ()=>{
 				...hbBrew,
 				authors : []
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{ throw 'err'; });
 			const req = {};
@@ -1104,7 +1102,7 @@ describe('Tests for api', ()=>{
 			}
 
 			expect(err).not.toBeUndefined();
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 		});
@@ -1114,16 +1112,15 @@ describe('Tests for api', ()=>{
 				...hbBrew,
 				authors : ['test']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			const req = { account: { username: 'test' } };
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 		});
@@ -1133,16 +1130,15 @@ describe('Tests for api', ()=>{
 				...hbBrew,
 				authors : ['test', 'test2']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			const req = { account: { username: 'test' } };
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(markModifiedFunc).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).not.toHaveBeenCalled();
@@ -1155,9 +1151,8 @@ describe('Tests for api', ()=>{
 				...hbBrew,
 				authors : ['test', 'test2']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			saveFunc = jest.fn(async ()=>{ throw 'err'; });
@@ -1171,7 +1166,7 @@ describe('Tests for api', ()=>{
 			}
 
 			expect(err).not.toBeUndefined();
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).not.toHaveBeenCalled();
 			expect(saveFunc).toHaveBeenCalled();
@@ -1182,9 +1177,8 @@ describe('Tests for api', ()=>{
 				...googleBrew,
 				authors : ['test']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			api.deleteGoogleBrew = jest.fn(async ()=>true);
@@ -1192,7 +1186,7 @@ describe('Tests for api', ()=>{
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 			expect(api.deleteGoogleBrew).toHaveBeenCalled();
@@ -1203,19 +1197,18 @@ describe('Tests for api', ()=>{
 				...googleBrew,
 				authors : ['test']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.loadBrew = jest.fn(async()=>brew);
+			api.getId = jest.fn(()=>({ id: 'editId1234', googleId: 'googleId' }));
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			api.deleteGoogleBrew = jest.fn(async ()=>{
 				 throw 'err';
 			});
-			const req = { account: { username: 'test' } };
+			const req = { account: { username: 'test' }};
 
-			await api.deleteBrew(req, res);
+			await expect(api.deleteBrew(req, res)).rejects.toBe('err');
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).toHaveBeenCalled();
 			expect(api.deleteGoogleBrew).toHaveBeenCalled();
@@ -1226,9 +1219,8 @@ describe('Tests for api', ()=>{
 				...googleBrew,
 				authors : ['test', 'test2']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			api.deleteGoogleBrew = jest.fn(async ()=>true);
@@ -1236,7 +1228,7 @@ describe('Tests for api', ()=>{
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(markModifiedFunc).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).not.toHaveBeenCalled();
@@ -1252,9 +1244,8 @@ describe('Tests for api', ()=>{
 				...googleBrew,
 				authors : ['test', 'test2']
 			};
-			api.getBrew = jest.fn(()=>async (req)=>{
-				req.brew = brew;
-			});
+			api.getId = jest.fn(()=>({ id: brew.editId, googleId: brew.googleId }));
+			api.loadBrew = jest.fn(async=>brew);
 			model.findOne = jest.fn(async ()=>modelBrew(brew));
 			model.deleteOne = jest.fn(async ()=>{});
 			api.deleteGoogleBrew = jest.fn(async ()=>true);
@@ -1262,7 +1253,7 @@ describe('Tests for api', ()=>{
 
 			await api.deleteBrew(req, res);
 
-			expect(api.getBrew).toHaveBeenCalled();
+			expect(api.loadBrew).toHaveBeenCalled();
 			expect(model.findOne).toHaveBeenCalled();
 			expect(model.deleteOne).not.toHaveBeenCalled();
 			expect(api.deleteGoogleBrew).not.toHaveBeenCalled();

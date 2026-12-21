@@ -329,13 +329,11 @@ export default [
 			},
 			{
 				name        : 'DTRPG Community Content',
-				icon        : null,
 				subsnippets : [
 					{
 						name : 'Chronicle System Guild Colophon',
 						gen	 : LicenseDTTRPGGCC.greenRoninChronicleSystemGuildColophon,
 					},
-
 					{
 						name        : 'Green Ronin\'s Age Creator\'s Alliance',
 						subsnippets : [
@@ -490,7 +488,6 @@ export default [
 				subsnippets : [
 					{
 						name        : 'Text Declarations',
-						icon        : null,
 						subsnippets : [
 							{
 								name : 'Compatibility',
@@ -519,32 +516,26 @@ export default [
 
 			{
 				name : 'MIT License',
-				icon : null,
 				gen  : LicenseGen.mit,
 			},
 
 			{
 				name        : 'Mongoose Publishing Fair Use',
-				icon        : null,
 				subsnippets : [
 					{
 						name : 'Long Form Fair Use',
-						icon : null,
 						gen  : LicenseMongoosePublishing.fairUseLong,
 					},
 					{
 						name : 'Traveller Fair Use',
-						icon : null,
 						gen  : LicenseMongoosePublishing.fairUseTraveller,
 					},
 					{
 						name : '2300AD Fair Use',
-						icon : null,
 						gen  : LicenseMongoosePublishing.fairUse2300AD,
 					},
 					{
 						name : 'Twilight: 2000 Fair Use',
-						icon : null,
 						gen  : LicenseMongoosePublishing.fairUseTwilight2000,
 					},
 
@@ -553,14 +544,11 @@ export default [
 
 			{
 				name : 'ORC Notice',
-				icon : null,
 				gen	 : LicenseGen.orc1,
 			},
 
-
 			{
 				name        : 'Shadowdark',
-				icon        : null,
 				subsnippets : [
 					{
 						name        : 'Logos',
