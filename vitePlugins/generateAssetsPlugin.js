@@ -66,6 +66,32 @@ export function generateAssetsPlugin(isDev = false) {
 				await fs.outputFile(outputDir, lessOutput.css);
 			}
 
+			// Compile V4 themes
+			/*
+			const v4Dirs = fs.readdirSync('./themes/V4', { withFileTypes: true })
+        .filter(entry => entry.isDirectory())
+        .map(entry => entry.name);
+			for (const dir of v4Dirs) {
+				const themeData = JSON.parse(fs.readFileSync(`./themes/V3/${dir}/settings.json`, 'utf-8'));
+				themeData.path = dir;
+				themes.V4[dir] = themeData;
+
+				await fs.copy(
+					`./themes/V4/${dir}/dropdownTexture.png`,
+					`${buildDir}/themes/V3/${dir}/dropdownTexture.png`,
+				);
+				await fs.copy(
+					`./themes/V4/${dir}/dropdownPreview.png`,
+					`${buildDir}/themes/V4/${dir}/dropdownPreview.png`,
+				);
+
+				const src = `./themes/V4/${dir}/style.less`;
+				const outputDir = `${buildDir}/themes/V4/${dir}/style.css`;
+				const lessOutput = await less.render(fs.readFileSync(src, 'utf-8'), { compress: !isDev });
+				await fs.outputFile(outputDir, lessOutput.css);
+			}
+			*/
+
 			// Write themes.json
 			await fs.outputFile('./themes/themes.json', JSON.stringify(themes, null, 2));
 

@@ -373,7 +373,7 @@ export function customHighlightPlugin(renderer, tab, settings) {
 	if(tab === 'brewStyles') {
 		tokenize = tokenizeCustomCSS;
 	} else {
-		tokenize = renderer === 'V3' ? tokenizeCustomMarkdown : legacyTokenizeCustomMarkdown;
+		tokenize = renderer !== 'legacy' ? tokenizeCustomMarkdown : legacyTokenizeCustomMarkdown;
 	}
 
 	return ViewPlugin.fromClass(

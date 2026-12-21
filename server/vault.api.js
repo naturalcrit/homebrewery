@@ -19,14 +19,17 @@ const authorConditions = (author)=>{
 	return { authors: author };
 };
 
-const rendererConditions = (legacy, v3)=>{
-	if(legacy === 'true' && v3 !== 'true')
-		return { renderer: 'legacy' };
+const rendererConditions = (legacy, v3, v4) => {
+	const conditions = [];
 
-	if(v3 === 'true' && legacy !== 'true')
-		return { renderer: 'V3' };
+	if (legacy === 'true') conditions.push({ renderer: 'legacy' });
+	if (v3 === 'true') conditions.push({ renderer: 'V3' });
+	if (v4 === 'true') conditions.push({ renderer: 'V4' });
 
-	return {}; // If all renderers selected, renderer field not needed in query for speed
+	if (conditions.length === 1) return conditions[0];
+	if (conditions.length === 2) return { $or: conditions };
+
+	return {};
 };
 
 const sortConditions = (sort, dir)=>{
@@ -45,7 +48,7 @@ const findBrews = async (req, res)=>{
 	const combinedQuery = {
 		$and : [
 			{ published: true },
-			rendererConditions(req.query.legacy, req.query.v3),
+			rendererConditions(req.query.legacy, req.query.v3, req.query.v4),
 			titleConditions(title),
 			authorConditions(author)
 		],
@@ -87,7 +90,7 @@ const findTotal = async (req, res)=>{
 	const combinedQuery = {
 		$and : [
 			{ published: true },
-			rendererConditions(req.query.legacy, req.query.v3),
+			rendererConditions(req.query.legacy, req.query.v3, req.query.v4),
 			titleConditions(title),
 			authorConditions(author)
 		],
