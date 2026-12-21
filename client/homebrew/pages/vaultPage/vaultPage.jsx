@@ -179,7 +179,7 @@ const VaultPage = (props)=>{
 						name='title'
 						defaultValue={props.query.title || ''}
 						onKeyUp={disableSubmitIfFormInvalid}
-						pattern='.{3,}'
+						pattern='(?:.{3,}|[0-9]e)'
 						title='At least 3 characters'
 						onKeyDown={(e)=>{
 							if(e.key === 'Enter' && !submitButtonRef.current.disabled)
