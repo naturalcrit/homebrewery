@@ -34,16 +34,20 @@
 				margin-right : unset !important;
 				margin-left  : unset !important;
 			}
-
 		}
 
 		& > :where(.page) {
 			width         : 215.9mm;
 			height        : 279.4mm;
+			contain-intrinsic-size : auto none;
 			margin-right  : auto;
 			margin-bottom : 30px;
 			margin-left   : auto;
+			contain                : strict;
+			content-visibility     : auto;
+			overflow               : clip;
 			box-shadow    : 1px 4px 14px #000000;
+			text-rendering         : optimizeLegibility;
 		}
 		*[id] { scroll-margin-top : 100px; }
 	}
