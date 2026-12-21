@@ -242,3 +242,8 @@
 	--textColor      : #EEEEEE;
 	--hoverMenuColor : #444444;
 }
+
+//allows sub-menus with no icons to show no extra padding to the left
+.menu-wrapper .menu-list:not(:has(>li>button>i+span))>li> button {
+	padding-left:0px;
+}

@@ -41,6 +41,7 @@ const VaultPage = (props)=>{
 	const authorRef       = useRef(null);
 	const countRef        = useRef(null);
 	const v3Ref           = useRef(null);
+	const v4Ref           = useRef(null);
 	const legacyRef       = useRef(null);
 	const submitButtonRef = useRef(null);
 
@@ -62,15 +63,16 @@ const VaultPage = (props)=>{
 		setSearching(false);
 	};
 
-	const updateUrl = (titleValue, authorValue, countValue, v3Value, legacyValue, page, sort, dir)=>{
+	const updateUrl = (titleValue, authorValue, countValue, v3Value, v4Value, legacyValue, page, sort, dir)=>{
 		const url = new URL(window.location.href);
 		const urlParams = new URLSearchParams(url.search);
 
 		urlParams.set('title', titleValue);
 		urlParams.set('author', authorValue);
 		urlParams.set('count', countValue);
-		urlParams.set('v3', v3Value);
 		urlParams.set('legacy', legacyValue);
+		urlParams.set('v3', v3Value);
+		if(global.enablev4) urlParams.set('v4', v4Value);
 		urlParams.set('page', page);
 		urlParams.set('sort', sort);
 		urlParams.set('dir', dir);
@@ -79,11 +81,11 @@ const VaultPage = (props)=>{
 		window.history.replaceState(null, '', url.toString());
 	};
 
-	const performSearch = async (title, author, count, v3, legacy, page, sort, dir)=>{
-		updateUrl(title, author, count, v3, legacy, page, sort, dir);
+	const performSearch = async (title, author, count, legacy, v3, v4, page, sort, dir)=>{
+		updateUrl(title, author, count, legacy, v3, v4, page, sort, dir);
 
 		const response = await request
-			.get(`/api/vault?title=${title}&author=${author}&v3=${v3}&legacy=${legacy}&count=${count}&page=${page}&sort=${sort}&dir=${dir}`)
+			.get(`/api/vault?title=${title}&author=${author}&legacy=${legacy}&v3=${v3}${global.enablev4 ? `&${v4}`: ''}&count=${count}&page=${page}&sort=${sort}&dir=${dir}`)
 			.catch((error)=>{
 				console.log('error at loadPage: ', error);
 				setError(error);
@@ -94,10 +96,10 @@ const VaultPage = (props)=>{
 			updateStateWithBrews(response.body.brews, page);
 	};
 
-	const loadTotal = async (title, author, v3, legacy)=>{
+	const loadTotal = async (title, author, legacy, v3, v4)=>{
 		setTotalBrews(null);
 
-		const response = await request.get(`/api/vault/total?title=${title}&author=${author}&v3=${v3}&legacy=${legacy}`)
+		const response = await request.get(`/api/vault/total?title=${title}&author=${author}&legacy=${legacy}&v3=${v3}${global.enablev4 ? `&${v4}`: ''}`)
 		.catch((error)=>{
 			console.log('error at loadTotal: ');
 			console.error(error);
@@ -118,8 +120,9 @@ const VaultPage = (props)=>{
 		const title      = titleRef.current.value || '';
 		const author     = authorRef.current.value || '';
 		const count      = countRef.current.value || 20;
-		const v3         = v3Ref.current.checked != false;
 		const legacy     = legacyRef.current.checked != false;
+		const v3         = v3Ref.current.checked != false;
+		const v4         = v4Ref.current?.checked != false;
 		const sortOption = sort || 'title';
 		const dirOption  = dir || 'asc';
 		const pageProp   = page || 1;
@@ -127,10 +130,10 @@ const VaultPage = (props)=>{
 		setSort(sortOption);
 		setdir(dirOption);
 
-		performSearch(title, author, count, v3, legacy, pageProp, sortOption, dirOption);
+		performSearch(title, author, count, legacy, v3, v4, pageProp, sortOption, dirOption);
 
 		if(updateTotal)
-			loadTotal(title, author, v3, legacy);
+			loadTotal(title, author, legacy, v3, v4);
 	};
 
 	const renderNavItems = ()=>(
@@ -153,7 +156,7 @@ const VaultPage = (props)=>{
 		//form validity: title or author must be written, and at least one renderer set
 		const isTitleValid      = titleRef.current.validity.valid && titleRef.current.value;
 		const isAuthorValid     = authorRef.current.validity.valid && authorRef.current.value;
-		const isCheckboxChecked = legacyRef.current.checked || v3Ref.current.checked;
+		const isCheckboxChecked = legacyRef.current.checked || v3Ref.current.checked || (global.enablev4 && v4Ref.current.checked);
 
 		const isFormValid = (isTitleValid || isAuthorValid) && isCheckboxChecked;
 
@@ -223,6 +226,16 @@ const VaultPage = (props)=>{
 					/>
 					Search for v3 brews
 				</label>
+				{global.enablev4 && <label>
+					<input
+						className='renderer'
+						ref={v4Ref}
+						type='checkbox'
+						defaultChecked={props.query.v4 !== 'false'}
+						onChange={disableSubmitIfFormInvalid}
+					/>
+					Search for v4 brews
+				</label>}
 
 				<label>
 					<input
@@ -502,8 +515,13 @@ const VaultPage = (props)=>{
 
 	return (
 		<div className='sitePage vaultPage'>
-			<link href='/themes/V3/Blank/style.css' rel='stylesheet' />
-			<link href='/themes/V3/5ePHB/style.css' rel='stylesheet' />
+			{global.enablev4 ? <>
+				<link href='/themes/V3/Blank/style.css' rel='stylesheet' />
+				<link href='/themes/V3/5ePHB/style.css' rel='stylesheet' /></> : 
+			<>
+				<link href='/themes/V4/Blank/style.css' rel='stylesheet' />
+				<link href='/themes/V4/5ePHB/style.css' rel='stylesheet' />
+			</>}
 			{renderNavItems()}
 			<div className='content'>
 				<SplitPane showDividerButtons={false}>
