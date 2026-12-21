@@ -1,6 +1,7 @@
 /*eslint max-lines: ["warn", {"max": 300, "skipBlankLines": true, "skipComments": true}]*/
 import brewRendererStylesUrl from './brewRenderer.less?url';
 import headerNavStylesUrl from './headerNav/headerNav.less?url';
+import embedRendererStylesUrl from '../pages/embedPage/embedPage.less?url';
 import './brewRenderer.less';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import _ from 'lodash';
@@ -30,6 +31,7 @@ const INITIAL_CONTENT = dedent`
 	<!DOCTYPE html><html><head>
 	<title>Rendered Brew Content</title>
 	<link href="${brewRendererStylesUrl}" rel="stylesheet" />
+	<link href="${embedRendererStylesUrl}" rel="stylesheet" />
 	<link href="${headerNavStylesUrl}" rel="stylesheet" />
 	<base target="_top">
 	</head><body style='overflow: hidden'><div></div></body></html>`;
@@ -319,7 +321,7 @@ const BrewRenderer = (props)=>{
 				<NotificationPopup />
 			</div>
 
-			<ToolBar displayOptions={displayOptions} onDisplayOptionsChange={handleDisplayOptionsChange} visiblePages={visiblePages.length > 0 ? visiblePages : [centerPage]} totalPages={rawPages.length} headerState={headerState} setHeaderState={setHeaderState}/>
+			{!props.embedPage ? <ToolBar displayOptions={displayOptions} onDisplayOptionsChange={handleDisplayOptionsChange} visiblePages={visiblePages.length > 0 ? visiblePages : [centerPage]} totalPages={rawPages.length} headerState={headerState} setHeaderState={setHeaderState}/>:<></> }
 
 			{/*render in iFrame so broken code doesn't crash the site.*/}
 			<Frame id='BrewRenderer'  title='Rendered Brew Content' initialContent={INITIAL_CONTENT}
@@ -328,7 +330,7 @@ const BrewRenderer = (props)=>{
 				onClick={emitClick}
 				sandbox='allow-same-origin allow-modals allow-top-navigation'
 			>
-				<div className='brewRenderer'
+				<div className={`brewRenderer${props.embedPage ? ' embedRenderer': ''}`}
 					onKeyDown={handleControlKeys}
 					tabIndex={-1}
 				>
