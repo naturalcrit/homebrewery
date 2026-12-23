@@ -328,18 +328,19 @@ const MetadataEditor = ({
 		<div className='metadataEditor uiEditor'>
 			<h1>Properties Editor</h1>
 
-			<div className='field title'>
-				<label htmlFor='title_field'>title</label>
-				<input
-					type='text'
-					id='title_field'
-					className='value'
-					defaultValue={metadata.title}
-					onChange={(e)=>handleFieldChange('title', e)}
-				/>
-			</div>
+			
 			<fieldset className='field-group'>
 				<div className='field-column'>
+					<div className='field title'>
+					<label htmlFor='title_field'>title</label>
+					<input
+						type='text'
+						id='title_field'
+						className='value'
+						defaultValue={metadata.title}
+						onChange={(e)=>handleFieldChange('title', e)}
+					/>
+					</div>
 					<div className='field description'>
 						<label htmlFor='description_field'>description</label>
 						<textarea
