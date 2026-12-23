@@ -160,6 +160,6 @@
     "stylelint-config-recess-order": "^7.10.2",
     "stylelint-config-recommended": "^19.1.0",
     "supertest": "^7.3.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.4"
   }
 }
