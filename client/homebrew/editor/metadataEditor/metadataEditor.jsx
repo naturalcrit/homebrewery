@@ -424,8 +424,9 @@ const MetadataEditor = ({
 				<label htmlFor='delete-button'>delete</label>
 				<div className='value'>
 					<button id='delete-button' onClick={handleDelete}>
-						<i className='fas fa-trash-alt' /> delete brew
+						<i className='fas fa-trash-alt' /> {metadata.authors.length > 1 ? 'remove yourself as author' : 'delete brew'}
 					</button>
+					{metadata.authors.length > 1 && <small>You cannot delete a document if there are other authors.</small>}
 				</div>
 			</div>}
 		</div>
