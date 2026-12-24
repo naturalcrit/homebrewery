@@ -122,6 +122,18 @@ const MetadataEditor = ({
     		authors : metadata.authors.filter((a)=>a !== author)
 		});
 	};
+	const handlePromoteAuthor = (author) => {
+    	if (!metadata.authors.includes(author)) return;
+    	if (!confirm('Are you sure you want to promote that author the owner? The brew will be transferred to their storage.')) return;
+
+    	onChange({
+        	...metadata,
+        	authors: [
+            	author,
+            	...metadata.authors.filter((a) => a !== author)
+        	]
+    	});
+	};
 	const renderPublish = ()=>{
 		if(metadata.published){
 			return <button id='publish-button' className='unpublish' onClick={()=>handlePublish(false)}>
@@ -174,6 +186,13 @@ const MetadataEditor = ({
 
 					{authors.length > 1 && authors.slice(1).map((author, i)=>(
         				<li className='tag author' key={i + 1} title='Author'>
+							<button
+								onClick={()=>handlePromoteAuthor(author)}
+								className='promote'
+								title={`Transfer ownership to ${author}`}
+        					>
+        						<i className='fa fa-crown' />
+        					</button>
         					<a href={`/user/${author}`} className='author-link' title={`Author - Click to open ${authors[0]}'s profile in a new tab`}>
         						{author}
         					</a>

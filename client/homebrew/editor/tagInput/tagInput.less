@@ -1,3 +1,4 @@
+@import '@sharedStyles/core.less';
 .tags {
 
 	.tagInputWrap {
@@ -7,6 +8,21 @@
 	}
 
 	.list input { border-radius : 5px; }
+	.list .tag {
+		transition  : background-color 0.2s;
+		button {
+			cursor : pointer;
+	
+			&.delete {
+				color:@red;
+			}
+			&.promote {
+				color:@green;
+			}
+		}
+		&:has(button.delete:hover) { background : @redLight; }
+		&:has(button.promote:hover) { background : @greenLight; }
+	}
 
 	.tagInput-dropdown {
 		.dropdown-options {
