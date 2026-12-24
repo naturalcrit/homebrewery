@@ -90,6 +90,7 @@ const createSettingsExtensions = (settings)=>[
 
 const highlightExtension = {
 	'V3'        : syntaxHighlighting(customHighlightStyle),
+	'V4'        : syntaxHighlighting(customHighlightStyle),
 	'legacy'    : syntaxHighlighting(legacyCustomHighlightStyle)
 };
 
