@@ -327,7 +327,6 @@ const MetadataEditor = ({
 	return (
 		<div className='metadataEditor uiEditor'>
 			<h1>Properties Editor</h1>
-
 			
 			<fieldset className='field-group'>
 				<div className='field-column'>
