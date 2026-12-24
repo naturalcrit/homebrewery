@@ -1,0 +1,13 @@
+Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Nodesto Caps Wide,
+Scaly Sans, Scaly Sans Caps, Solbera Imitation
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Fonts by Solbera, Ryrok, Ners and Lucastucious.
+https://github.com/jonathonf/solbera-dnd-fonts
+
+Letter sizes, spacing and figures improved by the Homebrewery contributors.
+
+Extended to more languages by Michiel De Mey. These files are made from the fonts in
+https://github.com/dnd-gent/solbera-dnd-fonts with tools/homebrewery.py.
