@@ -90,9 +90,45 @@ pre {
 }
 ```
 
-
 ## changelog
 For a full record of development, visit our [Github Page](https://github.com/naturalcrit/homebrewery).
+
+### Wednesday 12/23/2026 - v3.24.3
+{{taskList
+##### Calculuschild
+* [x] Large number of background refactors and cleanup
+* [x] Fix server logging for patch failure cases
+
+##### 5e-Cleric
+* [x] Fix broken code fold hotkeys ({{openSans CTRL+SHIFT+[ / ]}})
+* [x] Several background refactors and cleanup
+* [x] Cut build size and time in half
+* [x] Include title and description when cloning a brew
+
+Fixes issue [#3329](https://github.com/naturalcrit/homebrewery/issues/3329)
+
+* [x] Fix {{openSans **DOWNLOAD**}} and {{openSans **SOURCE**}} invalid metadata
+
+Fixes issue [#5174](https://github.com/naturalcrit/homebrewery/issues/5174)
+
+##### G-Ambatte
+* [x] Fix divider buttons resizing text editor
+
+Fixes issue [#5191](https://github.com/naturalcrit/homebrewery/issues/5191)
+
+##### Abquintic
+* [x] Several background refactors and cleanup
+* [x] Add endpoint for static HTML copy of brew; take a `/share/` link and replace with `/embed/`
+
+Fixes issue [#956](https://github.com/naturalcrit/homebrewery/issues/956)
+
+##### abjtech (new contributor!)
+* [x] Fix theme selector box stuck when clicking away
+
+Fixes issue [#4087](https://github.com/naturalcrit/homebrewery/issues/4087)
+}}
+
+\page
 
 ### Tuesday 10/20/2026 - v3.24.2
 {{taskList
