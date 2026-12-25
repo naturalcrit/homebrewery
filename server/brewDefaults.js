@@ -28,7 +28,8 @@ const DEFAULT_BREW = {
 	columns      : '2',
 	columnGutter : '.125in',
 	license      : 'None',
-	legalAuthors : ''
+	legalAuthors : '',
+	pinnedByUsers : []
 };
 // Default values for older brews with missing properties
 // e.g., missing "renderer" is assumed to be "legacy"
