@@ -33,6 +33,7 @@ const MetadataEditor = ({
 		theme       : '5ePHB',
 	},
 	onChange = ()=>{},
+	transferBrewToHomebrewery = ()=>{},
 	reportError = ()=>{},
 	userThemes = {},
 	themeBundle = {}
@@ -124,7 +125,8 @@ const MetadataEditor = ({
 	};
 	const handlePromoteAuthor = (author) => {
     	if (!metadata.authors.includes(author)) return;
-    	if (!confirm('Are you sure you want to promote that author the owner? The brew will be transferred to their storage.')) return;
+    	if (!confirm(`Are you sure you want to promote  ${author}  to owner? The brew will be transferred to their storage.`)) return;
+		transferBrewToHomebrewery();
 
     	onChange({
         	...metadata,
