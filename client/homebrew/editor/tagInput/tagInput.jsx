@@ -186,6 +186,7 @@ const TagInput = ({ id, tooltip, label, valuePatterns, values = [], unique = tru
 					<li key={i} className='tag' onClick={()=>editTag(i)}>
 						{t.value}
 						<button
+							className='delete'
 							type='button'
 							aria-label={`remove ${t.value} tag`}
 							onClick={(e)=>{

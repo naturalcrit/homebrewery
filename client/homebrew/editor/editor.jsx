@@ -62,6 +62,7 @@ const Editor = forwardRef(
 			brew = {},
 
 			onBrewChange = ()=>{},
+			transferBrewToHomebrewery = ()=>{},
 			reportError = ()=>{},
 
 			onCursorPageChange = ()=>{},
@@ -323,6 +324,7 @@ const Editor = forwardRef(
 							metadata={brew}
 							themeBundle={themeBundle}
 							onChange={onBrewChange('metadata')}
+							transferBrewToHomebrewery={transferBrewToHomebrewery}
 							reportError={reportError}
 							userThemes={userThemes}
 						/>

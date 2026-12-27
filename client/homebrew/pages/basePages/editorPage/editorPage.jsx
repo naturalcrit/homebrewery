@@ -205,11 +205,14 @@ const EditorPage = (props)=>{
 	};
 
 	const trySave = useEffectEvent((forceSave = false, hasChanges = true, saveToGoogle = false)=>{
+		console.log('trysave attempt', forceSave, 'haschanges: ', hasChanges);
 		clearTimeout(saveTimeout.current);
 		if(isSaving) return;
 		if(!forceSave && !hasChanges) return;
 		const newTimeout = forceSave ? 0 : SAVE_TIMEOUT;
-
+		
+		console.log('saving, force: ', forceSave,', timeout: ', newTimeout,'save on google: ', !!saveToGoogle);
+		console.log(!!isSaving ? "there is another save ocurring" : 'there is no current save');
 		saveTimeout.current = setTimeout(async ()=>{
 			setIsSaving(true);
 			setError(null);
@@ -320,6 +323,20 @@ const EditorPage = (props)=>{
 		trySave(true, true, newSaveGoogle);
 	};
 
+	const transferBrewToHomebrewery = () => {
+    	if (saveGoogle) {
+        	setAlertTrashedGoogleBrew(false);
+        	setAlertNoGoogleToTransfer(false);
+	        setConfirmGoogleTransfer(false);
+    	    setAlertOwnershipToTransfer(false);
+
+        	setSaveGoogle(false);
+    	}
+
+    	setError(null);
+    	trySave(true, true, false);
+	};
+
 	const renderGoogleDriveIcon = ()=>(
 		<Nav.item className='googleDriveStorage' onClick={handleGoogleClick}>
 			<img src={googleDriveIcon} className={saveGoogle ? '' : 'inactive'} alt='Google Drive icon' />
@@ -418,6 +435,7 @@ const EditorPage = (props)=>{
 						ref={editorRef}
 						brew={currentBrew}
 						onBrewChange={handleBrewChange}
+						transferBrewToHomebrewery={transferBrewToHomebrewery}
 						reportError={setError}
 						renderer={currentBrew.renderer}
 						userThemes={userThemes}
