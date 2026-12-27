@@ -205,13 +205,14 @@ const EditorPage = (props)=>{
 	};
 
 	const trySave = useEffectEvent((forceSave = false, hasChanges = true, saveToGoogle = false)=>{
-		console.log('trysave attempt', forceSave);
+		console.log('trysave attempt', forceSave, 'haschanges: ', hasChanges);
 		clearTimeout(saveTimeout.current);
 		if(isSaving) return;
 		if(!forceSave && !hasChanges) return;
 		const newTimeout = forceSave ? 0 : SAVE_TIMEOUT;
 		
-		console.log('saving, ', forceSave, newTimeout, saveToGoogle);
+		console.log('saving, force: ', forceSave,', timeout: ', newTimeout,'save on google: ', !!saveToGoogle);
+		console.log(!!isSaving ? "there is another save ocurring" : 'there is no current save');
 		saveTimeout.current = setTimeout(async ()=>{
 			setIsSaving(true);
 			setError(null);
