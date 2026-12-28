@@ -34,6 +34,9 @@ const codeLanguages = [
 	{ name: 'CSS', support: css() },
 	{ name: 'HTML', support: html() },
 ];
+codeLanguages.forEach((lang)=>{
+	_.defaults(lang, { name: '', support: ()=>{}, alias: [] });
+});
 
 import { autocompleteEmoji } from './extensions/autocompleteEmoji.js';
 import { searchKeymap, search, openSearchPanel } from '@codemirror/search';
