@@ -366,7 +366,7 @@ const CodeEditor = forwardRef(
 			foldAll   : ()=>foldAll(),
 			unfoldAll : ()=>unfoldAll(),
 
-			focus : ()=>viewRef.current.focus(),
+			focus : ()=>viewRef.current?.focus(),
 		}));
 
 		return <div className={`codeEditor ${tab}`} ref={editorRef} style={style} />;
