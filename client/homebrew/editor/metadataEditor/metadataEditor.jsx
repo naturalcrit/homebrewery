@@ -310,6 +310,15 @@ const MetadataEditor = ({
 						onChange={(e)=>handleRenderer('V3', e)} />
 					V3
 				</label>
+				{global.enablev4 && <label key='V4'>
+					<input
+						type='radio'
+						value = 'V4'
+						name = 'renderer'
+						checked={metadata.renderer === 'V4'}
+						onChange={(e)=>handleRenderer('V4', e)} />
+					V4
+				</label>}
 				<small><a href='/legacy' target='_blank' rel='noopener noreferrer'>Click here to see the demo page for the old Legacy renderer!</a></small>
 			</div>
 		</div>;

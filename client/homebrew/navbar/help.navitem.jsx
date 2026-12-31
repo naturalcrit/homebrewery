@@ -12,7 +12,7 @@ export default function(props){
 			href={`https://www.reddit.com/r/homebrewery/submit?selftext=true&text=${encodeURIComponent(dedent`
 			- **Browser(s)** :
 			- **Operating System** :  
-			- **Legacy or v3 Renderer** :
+			- **Renderer (${global.enablev4 ? 'Legacy, v3 or v4' : 'Legacy or v3'})** :
 			- **Issue** :  `)}`}
 			newTab={true}
 			rel='noopener noreferrer'>

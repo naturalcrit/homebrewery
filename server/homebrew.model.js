@@ -33,7 +33,7 @@ const HomebrewSchema = mongoose.Schema({
 }, { versionKey: false });
 
 HomebrewSchema.pre('save', function() {
-	if(this.text !== undefined) {
+	if(this.text) {
 		this.textBin = zlib.deflateRawSync(this.text);
 		this.text = undefined;
 	}
