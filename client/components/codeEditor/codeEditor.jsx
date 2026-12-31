@@ -29,11 +29,6 @@ import { javascript } from '@codemirror/lang-javascript';
 import { css } from '@codemirror/lang-css';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { html } from '@codemirror/lang-html';
-const codeLanguages = [
-	{ name: 'JavaScript', support: javascript() },
-	{ name: 'CSS', support: css() },
-	{ name: 'HTML', support: html() },
-];
 
 import { autocompleteEmoji } from './extensions/autocompleteEmoji.js';
 import { searchKeymap, search, openSearchPanel } from '@codemirror/search';
@@ -173,7 +168,7 @@ const CodeEditor = forwardRef(
 				}
 			});
 
-			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage, codeLanguages }), html({ autoCloseTags: true })];
+			const languageExtension = language === 'css' ? css() : [markdown({ base: markdownLanguage }), html({ autoCloseTags: true })];
 			const themeExtension = themes[editorTheme] || themes['default'];
 
 			return [
@@ -366,7 +361,7 @@ const CodeEditor = forwardRef(
 			foldAll   : ()=>foldAll(),
 			unfoldAll : ()=>unfoldAll(),
 
-			focus : ()=>viewRef.current.focus(),
+			focus : ()=>viewRef.current?.focus(),
 		}));
 
 		return <div className={`codeEditor ${tab}`} ref={editorRef} style={style} />;
