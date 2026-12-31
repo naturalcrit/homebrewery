@@ -113,6 +113,7 @@ const yamlSnippetsToText = (yamlObj)=>{
 
 	let snippetsText = '';
 
+	// Pre- \text and \style object
 	if(!yamlObj?.snippets) {
 		for (const snippet of yamlObj) {
 			for (const subSnippet of snippet.subsnippets) {
