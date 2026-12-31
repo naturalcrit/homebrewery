@@ -30,7 +30,7 @@ const brewSnippetsToJSON = (menuTitle, userBrewSnippets, themeBundleSnippets=nul
 						});
 					}
 				}
-				if(themeSnippets.snippet?.length > 0) {
+				if(themeSnippets.text?.length > 0) {
 					mpAsSnippets.push({
 						name        : themes.name,
 						icon        : '',
@@ -66,10 +66,11 @@ const brewSnippetsToJSON = (menuTitle, userBrewSnippets, themeBundleSnippets=nul
 					name : snippetName,
 					gen  : snipSplit[snips + 2].replace(/\n$/, ''),
 				};
+				// if(full) subSnip.icon = '';
 				userSnippets[snipType].push(subSnip);
 			}
 		}
-		if(userSnippets.snippet?.length) {
+		if(userSnippets.text?.length) {
 			mpAsSnippets.push({
 				name        : menuTitle || 'brew_snippets',
 				// icon        : '',
@@ -79,6 +80,7 @@ const brewSnippetsToJSON = (menuTitle, userBrewSnippets, themeBundleSnippets=nul
 		if(userSnippets.style?.length) {
 			mpAsStyles.push({
 				name        : menuTitle || 'brew_styles',
+				// icon        : '',
 				subsnippets : userSnippets.style
 			});
 		}
@@ -99,12 +101,14 @@ const brewSnippetsToJSON = (menuTitle, userBrewSnippets, themeBundleSnippets=nul
 		returnObj.snippets.view = 'text';
 		returnObj.styles.groupName = 'Brew Styles';
 		returnObj.styles.icon = 'fas fa-th-list';
-		returnObj.styles.view = 'style';	}
+		returnObj.styles.view = 'style';
+	}
 
 	return returnObj;
 };
 
 const yamlSnippetsToText = (yamlObj)=>{
+
 	if(typeof yamlObj == 'string') return yamlObj;
 
 	let snippetsText = '';
