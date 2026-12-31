@@ -14,5 +14,7 @@ startDB.bat
 startMViewer.bat
 .vscode
 
+themes/themes.json
+
 coverage
 

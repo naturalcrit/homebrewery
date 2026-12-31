@@ -87,7 +87,7 @@ export default async function createApp(vite) {
 
 			const herokuRegex = /^https:\/\/(?:homebrewery-pr-\d+\.herokuapp\.com|naturalcrit-pr-\d+\.herokuapp\.com)$/; // Matches any Heroku app
 
-			if(!origin || allowedOrigins.includes(origin) || herokuRegex.test(origin) || (isLocalEnvironment && localNetworkRegex.test(origin))) {
+			if(!origin || origin == 'null' ||allowedOrigins.includes(origin) || herokuRegex.test(origin) || (isLocalEnvironment && localNetworkRegex.test(origin))) {
 				callback(null, true);
 			} else {
 				console.log(origin, 'not allowed');
@@ -161,7 +161,7 @@ export default async function createApp(vite) {
 
 		const fields = ['title', 'pageCount', 'description', 'authors', 'lang',
 	  'published', 'views', 'shareId', 'createdAt', 'updatedAt',
-	  'lastViewed', 'thumbnail', 'tags'
+	  'lastViewed', 'thumbnail', 'tags', 'theme'
 		];
 
 		const metadata = fields.reduce((acc, field)=>{
@@ -202,6 +202,37 @@ export default async function createApp(vite) {
 		}
 	});
 
+	//Delete brews based on author
+	app.delete('/api/user/delete', async (req, res)=>{
+		const { username } = req.body;
+
+		if(!req.account || req.account.username !== username) {
+			return res.status(403).json({error : 'Must be logged in to delete your account'});
+		}
+
+		try {
+			const result = await api.deleteUserBrews(username, req.account);
+
+			if(!result.success) {
+				return res.status(500).json({
+					error    : 'Failed to delete brew.',
+					brewId   : result.brewId,
+					googleId : result.googleId
+				});
+			}
+
+			return res.json({
+				success : true,
+				message : `All brews for ${username} have been processed.`
+			});
+		} catch (error) {
+			console.error('Error deleting user brews:', error);
+
+			return res.status(500).json({
+				error : 'Failed to process user brews.'
+			});
+		}
+	});
 
 	// Local only
 	if(isLocalEnvironment){

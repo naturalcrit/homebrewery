@@ -267,7 +267,7 @@ const ListPage = ({ brewCollection = [{ title: '', class: '', brews: [] }], navI
 
 			{renderNav()}
 
-			<div className={`content V3 ${`${themeMode}Mode`}`}>
+			<div className={`content ${`${themeMode}Mode`}`}>
 				<div className='brewCollection'>{renderBrewCollection()}</div>
 			</div>
 		</div>
